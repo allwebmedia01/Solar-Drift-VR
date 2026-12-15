@@ -14,3 +14,6 @@ The opening and debrief are stationary, world-anchored panels; look at the desir
 
 ## V0.6
 Navigation is a schematic top-down map of current display positions. The discovery log is session-only; it resets on replay. No automatic steering, no forced head rotation. Boost is player-directed, with limited acceleration and a reduced speed cap near planets. The navigation panel pauses flight, orbital time and new lesson triggers. Soundscape is synthesized, not real sound in vacuum.
+
+## V0.7 advanced astronomy
+Gravity experiment uses h = 2 m and t = sqrt(2h/g), surface g values 9.81, 1.62 and 3.71 m/s². Orbital demo uses 365.256 and 60182 Earth days, with 0/30/365 days per second in a circular illustrative model; no main-scene time warp. Eclipse and black hole visuals are schematic, not physical ray tracing. Additional topics planned: stellar evolution, telescope, galactic scale. Sources for further reading: https://science.nasa.gov/solar-system/ ; https://science.nasa.gov/universe/black-holes/ ; https://science.nasa.gov/eclipses/ .

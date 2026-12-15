@@ -47,3 +47,6 @@ Stationary observation-bay briefing, gaze start, EVA glove-shaped procedural har
 
 ## V0.6 navigation and soundscape
 M (desktop), left controller secondary button or left thumb/little-finger pinch held 0.65 seconds toggles the world-space map and discovery log. Gaze at a planet name for 1.3 seconds to select a target, then gaze at Return to flight. Wrist indicator gives heading; HUD gives scene distance. Completed missions unlock facts in the log. Hold Shift (desktop), trigger with flight input (controller), or middle-finger pinch (hands) for boost; capped at 5.5 m/s only far from bodies, reduced near them. Original procedural two-layer music fades by region and ducks under narration/lessons. No APK built or hardware validation.
+
+## V0.7 advanced observatory
+Open Navigation and gaze at the advanced observatory option. Four optional interactive stations: vacuum free fall on Earth/Moon/Mars (2 m, constant surface g), orbital time controls for Earth and Neptune, eclipse alignment, and a schematic event horizon/accretion disk. All models are isolated from flight and main mission scores. Gaze at controls for 1.3 s; return via the menu or navigation gesture. No ray-traced gravitational lensing or full orbital physics. No APK built.
