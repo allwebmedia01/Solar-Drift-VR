@@ -33,3 +33,6 @@ References: docs/ASSETS.md; Unity OpenXR Meta Quest setup: https://docs.unity.co
 
 ## Relative diameter gallery
 Desktop Tab or right controller secondary button toggles a separate comparison of the Sun and eight planets, scaled using mean diameters (Earth = 0.12 scene metres). Spacing is illustrative, not astronomical. Flight is disabled while comparing. Bare-hand toggle not implemented yet.
+
+## V0.3 discovery missions
+Approach within 4.5 scene metres, slow down below 0.7 m/s and look at a body for 3 seconds to scan. Answer by looking at an option for 2 seconds, or look away from the panel for 3 seconds to dismiss. Each correct answer awards 100 XP, once per destination. All nine discoveries complete the challenge. Thai Sarabun font included under OFL; shaping and text size require Unity/device testing. Thruster visual/audio feedback is synthetic. See docs/GAMEPLAY.md. No APK built.
