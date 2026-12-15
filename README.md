@@ -59,3 +59,6 @@ Shared 96x48 surface sphere, subtle solar texture motion, dark instrument backin
 
 ### V0.9 readiness tools
 Solar Drift > 0 - Validate project (no build) checks required resources and reports missing recordings. Planet narration text is bundled; timed captions serve as a fallback if recordings are absent, and are not word-synchronized. See docs/QA-CHECKLIST.md. No paid speech service used and no APK built.
+
+### Quest command-line build (Unity 6000.3.28f1)
+Use `Unity -batchmode -nographics -quit -projectPath <project> -buildTarget Android -executeMethod SolarDrift.QuestBatch.Build -logFile build.log`. The script creates XR settings, enables Quest, Touch, hand tracking and composition layers, creates the scene, validates assets and builds `Builds/SolarDrift.apk` with Android ARM64/IL2CPP/Vulkan. The editor and package versions were aligned with the installed Unity 6.3 environment. Test on the headset separately.
