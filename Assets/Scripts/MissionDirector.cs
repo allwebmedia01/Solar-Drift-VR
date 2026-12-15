@@ -22,6 +22,9 @@ namespace SolarDrift {
         float scan,dwell,away,finish;int selected=-1; bool completed; int score;
         public bool InQuiz=>panel!=null;
         public bool IsComplete=>solved.Count==9;
+        public int DiscoveredCount=>solved.Count;
+        public int Score=>score;
+        public void Dismiss(){if(panel!=null)Close();}
         public bool HasDiscovered(string id)=>solved.Contains(id);
         public string Fact(string id)=>lessons.TryGetValue(id,out var lesson)?lesson.fact:"";
         public void Reset(){if(panel!=null)Close();solved.Clear();score=0;scan=0;scanId=null;}

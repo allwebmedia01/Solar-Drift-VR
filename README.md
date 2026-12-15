@@ -62,3 +62,6 @@ Solar Drift > 0 - Validate project (no build) checks required resources and repo
 
 ### Quest command-line build (Unity 6000.3.28f1)
 Use `Unity -batchmode -nographics -quit -projectPath <project> -buildTarget Android -executeMethod SolarDrift.QuestBatch.Build -logFile build.log`. The script creates XR settings, enables Quest, Touch, hand tracking and composition layers, creates the scene, validates assets and builds `Builds/SolarDrift.apk` with Android ARM64/IL2CPP/Vulkan. The editor and package versions were aligned with the installed Unity 6.3 environment. Test on the headset separately.
+
+## V2 foundation
+Offline ASTRA prompts, free or timed 5/10/15-minute sessions, target routing, simulated suit energy and oxygen timer, real mission debrief and anonymous local aggregate records. Comfort and photo hooks are available for additional menus. No cloud AI or new recorded voice files. Device testing pending.

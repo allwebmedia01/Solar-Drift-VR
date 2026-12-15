@@ -11,6 +11,7 @@ namespace SolarDrift {
         int hover=-1;float dwell;bool latched;
         public bool IsOpen=>panel!=null;
         public bool HasTarget=>target!=null;
+        public void SetTarget(string id){target=entries.Find(x=>x.data.Id==id);}
         public bool ConsumeAdvancedRequest(){bool result=advancedRequested;advancedRequested=false;return result;}
         public string Guidance=>target==null?"": "เป้าหมาย: "+target.data.Thai+" | "+Mathf.Max(0,Vector3.Distance(head.position,target.body.position)-target.data.Radius).ToString("0.0")+" m (จำลอง)";
         public NavigationConsole(Transform head,Transform wrist,MissionDirector missions){
