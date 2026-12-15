@@ -9,7 +9,7 @@ namespace SolarDrift {
         TextMesh heading,info;
         Transform ball,earth,neptune,moon,shadow;
         readonly List<Transform> rings=new();
-        int page,hover=-1,gravity=0,rate=0,alignment=0,blackMode=0;
+        int page,hover=-1,gravity=0,rate=0,alignment=0,blackMode=0; CosmicLab cosmic;
         bool latched;float dwell,elapsed;double simulationDays;
         static readonly string[] Names={"โลก","ดวงจันทร์","ดาวอังคาร"};
         static readonly float[] G={9.81f,1.62f,3.71f};
@@ -21,7 +21,7 @@ namespace SolarDrift {
             root=new GameObject("Advanced Astronomy Observatory");root.transform.SetPositionAndRotation(head.position+head.forward*2.1f,head.rotation);
             Show(0);
         }
-        public void Close(){Clear();if(root!=null){root.SetActive(false);Object.Destroy(root);}root=null;}
+        public void Close(){if(cosmic!=null){cosmic.Dispose();cosmic=null;}Clear();if(root!=null){root.SetActive(false);Object.Destroy(root);}root=null;}
         void Clear(){
             if(root!=null)foreach(Transform child in root.transform){child.gameObject.SetActive(false);Object.Destroy(child.gameObject);}
             foreach(var m in materials)Object.Destroy(m);materials.Clear();choices.Clear();rings.Clear();visual=null;ball=earth=neptune=moon=shadow=null;hover=-1;dwell=0;latched=false;
@@ -56,6 +56,7 @@ namespace SolarDrift {
                 info.text="เลือกหัวข้อ | แบบจำลองเพื่อการศึกษา";
                 Option("แรงโน้มถ่วง",new Vector3(-.38f,.32f,0));Option("ควบคุมเวลา",new Vector3(.38f,.32f,0));
                 Option("สุริยุปราคา",new Vector3(-.38f,.06f,0));Option("หลุมดำ",new Vector3(.38f,.06f,0));
+                Option("นอกระบบสุริยะ",new Vector3(0,-.31f,0));
                 Option("กลับสู่การสำรวจ",new Vector3(0,-.49f,0));return;
             }
             Option("กลับเมนู",new Vector3(0,-.58f,0));
@@ -110,6 +111,7 @@ namespace SolarDrift {
         Vector3 Orbit(float r,double cycles){float a=(float)(cycles%1*System.Math.PI*2);return Quaternion.Euler(30,0,0)*new Vector3(Mathf.Cos(a)*r,Mathf.Sin(a)*r,0);}
         public void Tick(float dt,bool focus){
             if(!IsOpen||!focus)return;
+            if(cosmic!=null){if(cosmic.Tick(dt)){cosmic.Dispose();cosmic=null;Show(0);}return;}
             UpdateModel(dt);
             int hit=-1;float best=5;
             for(int i=0;i<choices.Count;i++){float a=Vector3.Angle(head.forward,choices[i].transform.position-head.position);if(a<best){best=a;hit=i;}}
@@ -118,7 +120,7 @@ namespace SolarDrift {
             for(int i=0;i<choices.Count;i++)choices[i].color=i==hit?Color.cyan:new Color(.78f,.94f,1);
             if(hit<0||latched||dwell<1.3f)return;
             latched=true;
-            if(page==0){if(hit==4)Close();else Show(hit+1);return;}
+            if(page==0){if(hit==5)Close();else if(hit==4){Clear();cosmic=new CosmicLab(root.transform,head);}else Show(hit+1);return;}
             if(hit==0){Show(0);return;}
             switch(page){case 1:gravity=hit-1;elapsed=0;break;case 2:rate=hit-1;break;case 3:alignment=hit-1;break;case 4:blackMode=hit-1;break;}
         }

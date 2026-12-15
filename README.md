@@ -50,3 +50,6 @@ M (desktop), left controller secondary button or left thumb/little-finger pinch 
 
 ## V0.7 advanced observatory
 Open Navigation and gaze at the advanced observatory option. Four optional interactive stations: vacuum free fall on Earth/Moon/Mars (2 m, constant surface g), orbital time controls for Earth and Neptune, eclipse alignment, and a schematic event horizon/accretion disk. All models are isolated from flight and main mission scores. Gaze at controls for 1.3 s; return via the menu or navigation gesture. No ray-traced gravitational lensing or full orbital physics. No APK built.
+
+## V0.8 beyond the solar system
+Advanced observatory now includes a second menu with four optional exhibits: two six-stage stellar evolution paths (including an illustrative supernova), exoplanet transit/brightness curve, a schematic barred spiral galaxy and approximate solar location, and four light travel distances. Use gaze for 1.3 seconds. No forced flight, no actual telescope hardware or ray tracing. All diagrams are educational approximations. No APK built.
