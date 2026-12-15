@@ -1,3 +1,29 @@
-# Solar Drift VR
-Educational solar-system exploration for Meta Quest 3S.
-Unity 6 / OpenXR. Prototype source under development.
+# Solar Drift VR — ล่องอวกาศระบบสุริยะ
+Unity 6 / OpenXR prototype for Meta Quest 3S (standalone Android), free exploration, no joystick walking.
+
+## Run
+1. Clone this repository. Open the root in Unity Hub with Unity 6000.0.66f2 and Android Build Support / SDK / NDK / OpenJDK.
+2. Let Package Manager resolve packages. In Project Settings > Player > Active Input Handling select Input System Package (New) or Both; restart if required.
+3. Choose Solar Drift > 1 - Create or open experience. Press Play for desktop preview (WASD, Q/E, right mouse look, Space brake).
+4. Choose Solar Drift > 2 - Set Android player settings. Under XR Plug-in Management > Android enable OpenXR. Under OpenXR enable Meta Quest Support, add Oculus Touch Controller Profile and enable Hand Tracking. Fix all relevant Project Validation errors. Verify OpenXR is initialized on startup.
+5. Solar Drift > 3 - Build Quest APK. With Quest developer mode enabled and USB debugging authorized: adb install -r Builds/SolarDrift.apk. Open via Unknown Sources. Test seated, with guardian enabled.
+   
+## VR controls
+- One controller: hold Grip and point in the direction of desired movement; release for gradual damping.
+- Bare hands: pinch index finger and thumb, point hand in travel direction. Release to slow. Both hands active = brake; controller primary button also brakes.
+- Head rotation comes only from tracking. Max translation speed 2.8 scene m/s, no forced rotation.
+- Approach a planet surface within 4 m to trigger narration; leave beyond 9 m to fade and re-arm. Only one voice can play at a time. Ambient audio attenuates by surface distance.
+- The nine destinations include the Sun and all eight planets. Visit counter increments on approach.
+   
+## Content
+Visuals are procedural approximations until surface textures are imported. Orbit model uses approximate real orbital periods/eccentricity/inclination and compressed display distances, arbitrary initial phases, accelerated time. It is not a real-time ephemeris or accurate scale simulation. Synthetic background audio represents suit/sonification, not sound propagating in space.
+Thai VO scripts: docs/narration-th.json. Import recorded files in Assets/Resources/Audio/VO or optionally run python -m pip install edge-tts then python tools/generate_vo.py (requires network; review service/voice usage terms and audio quality). The runtime is offline once clips are imported. No prerecorded VO, real surface maps or APK are included yet. English prototype HUD pending Thai font/shaping.
+   
+## Test before use
+- Unity compile / package resolution and Android OpenXR validation.
+- Desktop movement, star field, approach and exit each destination, missing-VO behavior.
+- Quest controller / hand tracking, tracking loss, both-hand brake, boundary and collision, recentering.
+- With recorded clips: no overlapping VO, fade at distance, replay after exit.
+- Confirm stable 72 Hz or better on actual hardware, comfort and audio levels; tune before public exhibition.
+   
+References: docs/ASSETS.md; Unity OpenXR Meta Quest setup: https://docs.unity.com/en-us/engine/6000.0/manual/xr/configuring-project-for/meta-quest-develop

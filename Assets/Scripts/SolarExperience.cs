@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR;
+using UnityEngine.InputSystem;
+
+namespace SolarDrift {
+    public sealed class SolarExperience : MonoBehaviour {
+        class Body {
+            public PlanetData data; public Transform root, spin; public AudioSource voice, ambience;
+            public bool visited; public float distance;
+        }
+        readonly List<Body> bodies=new();
+        readonly DriftInput input=new();
+        readonly DriftInput.Hand[] hands=new DriftInput.Hand[2];
+        readonly Transform[] thrusters=new Transform[2];
+        readonly Renderer[] thrustRenderers=new Renderer[2];
+        Transform rig, head, stars; TextMesh hud;
+        AudioSource suit; Body current; Vector3 velocity; double days;
+        bool desktop, paused, narrationStarted, hadFocus=true;
+        float yaw,pitch;
+        const float MaxSpeed=2.8f, Accel=1.5f;
+        const float VoiceIn=4f, VoiceOut=9f, AmbienceRange=13f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot() {
+            if(UnityEngine.Object.FindFirstObjectByType<SolarExperience>()==null)
+                new GameObject("Solar Drift Runtime").AddComponent<SolarExperience>();
+        }
+        void Start() {
+            Application.targetFrameRate=72;
+            QualitySettings.vSyncCount=0;
+            QualitySettings.antiAliasing=4;
+            foreach(var old in FindObjectsByType<Camera>(FindObjectsSortMode.None)) old.gameObject.SetActive(false);
+            rig=new GameObject("Zero G Rig").transform; rig.position=new Vector3(0,4,-25);
+            head=new GameObject("XR Head").transform; head.SetParent(rig,false);
+            var cam=head.gameObject.AddComponent<Camera>(); cam.nearClipPlane=.05f; cam.farClipPlane=650;
+            cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=Color.black; cam.allowHDR=false;
+            head.gameObject.AddComponent<AudioListener>();
+            head.tag="MainCamera";
+            stars=MakeStars();
+            for(int i=0;i<2;i++) {
+                var g=GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name=i==0?"Left thruster":"Right thruster";
+                Destroy(g.GetComponent<Collider>()); g.transform.SetParent(rig,false); g.transform.localScale=new Vector3(.055f,.09f,.055f);
+                thrustRenderers[i]=g.GetComponent<Renderer>(); thrustRenderers[i].material=Visuals.Material(null,new Color(.1f,.7f,1),true);
+                thrusters[i]=g.transform; g.SetActive(false);
+            }
+            foreach(var data in PlanetCatalog.All) CreateBody(data);
+            suit=head.gameObject.AddComponent<AudioSource>(); suit.clip=Visuals.Ambience(12,0); suit.loop=true; suit.volume=.075f; suit.spatialBlend=0; suit.Play();
+            hud=new GameObject("Wrist guidance / status").AddComponent<TextMesh>();
+            hud.transform.SetParent(head,false); hud.transform.localPosition=new Vector3(0,-.33f,1.15f);
+            hud.anchor=TextAnchor.MiddleCenter; hud.alignment=TextAlignment.Center; hud.characterSize=.025f; hud.fontSize=48; hud.color=new Color(.68f,.9f,1);
+            Application.onBeforeRender+=UpdateHead;
+        }
+        void OnDestroy() { Application.onBeforeRender-=UpdateHead; }
+        void OnApplicationFocus(bool focus) { hadFocus=focus; velocity=Vector3.zero; }
+        void OnApplicationPause(bool pause) { paused=pause; velocity=Vector3.zero; }
+        void UpdateHead() {
+            if(head==null) return;
+            if(DriftInput.Head(out Vector3 p,out Quaternion r)) { head.localPosition=p; head.localRotation=r; desktop=false; }
+        }
+        void CreateBody(PlanetData data) {
+            var body=new Body {data=data,root=new GameObject(data.Name).transform};
+            body.root.position=PlanetCatalog.Position(data,0);
+            body.spin=new GameObject("Axis").transform; body.spin.SetParent(body.root,false);
+            var sphere=GameObject.CreatePrimitive(PrimitiveType.Sphere); sphere.transform.SetParent(body.spin,false);
+            sphere.transform.localScale=Vector3.one*data.Radius*2;
+            Destroy(sphere.GetComponent<Collider>());
+            var texture=Resources.Load<Texture2D>("Planets/"+data.Id);
+            if(texture==null) texture=Visuals.PlanetTexture(data);
+            sphere.GetComponent<Renderer>().material=Visuals.Material(texture,Color.white,data.Id=="sun");
+            if(data.Id=="saturn") Visuals.Rings(body.spin,data.Radius);
+            body.voice=MakeAudio(body.root,"VO",Resources.Load<AudioClip>("Audio/VO/"+data.Id),false);
+            var ambience=Resources.Load<AudioClip>("Audio/Ambience/"+data.Id);
+            body.ambience=MakeAudio(body.root,"Ambience",ambience!=null?ambience:Visuals.Ambience(8,bodies.Count+1),true);
+            body.ambience.volume=0; body.ambience.Play();
+            bodies.Add(body);
+        }
+        AudioSource MakeAudio(Transform root,string name,AudioClip clip,bool loop) {
+            var go=new GameObject(name); go.transform.SetParent(root,false);
+            var a=go.AddComponent<AudioSource>(); a.clip=clip; a.loop=loop; a.playOnAwake=false;
+            a.spatialBlend=.85f; a.dopplerLevel=0; a.minDistance=1; a.maxDistance=200;
+            // Manual surface-distance gain is the single attenuation curve.
+            a.rolloffMode=AudioRolloffMode.Custom; a.SetCustomCurve(AudioSourceCurveType.CustomRolloff,AnimationCurve.Linear(0,1,1,1));
+            return a;
+        }
+        void Update() {
+            if(rig==null) return;
+            float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
+            UpdateHead();
+            desktop=!XRSettings.isDeviceActive;
+            Vector3 force=Vector3.zero; bool brake=false;
+            if(desktop) {
+                var k=Keyboard.current; var m=Mouse.current;
+                if(m!=null && m.rightButton.isPressed) {
+                    var delta=m.delta.ReadValue(); yaw+=delta.x*.12f; pitch=Mathf.Clamp(pitch-delta.y*.12f,-85,85);
+                    head.localRotation=Quaternion.Euler(pitch,yaw,0);
+                }
+                if(k!=null) {
+                    force=head.forward*((k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0))+
+                          head.right*((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0))+
+                          Vector3.up*((k.eKey.isPressed?1:0)-(k.qKey.isPressed?1:0));
+                    brake=k.spaceKey.isPressed;
+                }
+                foreach(var t in thrusters) t.gameObject.SetActive(false);
+            } else {
+                for(int i=0;i<2;i++) {
+                    hands[i]=input.Read(i==0?XRNode.LeftHand:XRNode.RightHand,hands[i].active);
+                    var h=hands[i]; thrusters[i].gameObject.SetActive(h.valid);
+                    if(!h.valid) continue;
+                    thrusters[i].localPosition=h.pos; thrusters[i].localRotation=h.rotation*Quaternion.Euler(90,0,0);
+                    thrustRenderers[i].material.SetColor("_Tint",h.active?new Color(.2f,1,1):new Color(.14f,.3f,.45f));
+                    if(h.active) force+=rig.TransformDirection(h.direction);
+                    brake|=h.brake;
+                }
+                // Pinching both hands simultaneously is the universal emergency brake.
+                if(hands[0].active && hands[1].active) brake=true;
+                if(!hands[0].valid && !hands[1].valid) brake=true;
+            }
+            if(!hadFocus||paused) { brake=true; force=Vector3.zero; }
+            if(brake) velocity=Vector3.MoveTowards(velocity,Vector3.zero,8*dt);
+            else if(force.sqrMagnitude>.01f) velocity=Vector3.ClampMagnitude(velocity+force.normalized*Accel*dt,MaxSpeed);
+            else velocity=Vector3.MoveTowards(velocity,Vector3.zero,.45f*dt);
+            // Slow orbital motion with actual relative periods. A model, not a live ephemeris.
+            days+=dt*.06;
+            foreach(var b in bodies) {
+                b.root.position=PlanetCatalog.Position(b.data,days);
+                float spin=b.data.SpinDays==0?0:(float)((days/b.data.SpinDays*360)%360);
+                b.spin.localRotation=Quaternion.Euler(0,0,b.data.Tilt)*Quaternion.Euler(0,spin,0);
+            }
+            Vector3 next=rig.position+velocity*dt; Vector3 offset=head.position-rig.position;
+            foreach(var b in bodies) {
+                Vector3 delta=next+offset-b.root.position; float limit=b.data.Radius+.65f;
+                if(delta.sqrMagnitude<limit*limit) {
+                    Vector3 n=delta.sqrMagnitude>.0001f?delta.normalized:Vector3.up;
+                    next=b.root.position+n*limit-offset;
+                    float inward=Vector3.Dot(velocity,n); if(inward<0) velocity-=n*inward;
+                }
+            }
+            if(next.magnitude>110) { next=next.normalized*110; velocity=Vector3.zero; }
+            rig.position=next;
+            stars.position=head.position;
+            UpdateAudio(dt);
+        }
+        void UpdateAudio(float dt) {
+            Body nearest=null; float best=float.MaxValue;
+            foreach(var b in bodies) {
+                b.distance=Mathf.Max(0,Vector3.Distance(head.position,b.root.position)-b.data.Radius);
+                if(b.distance<best) {best=b.distance; nearest=b;}
+                float gain=.13f*Mathf.Pow(1-Mathf.Clamp01(b.distance/AmbienceRange),2);
+                b.ambience.volume=Mathf.MoveTowards(b.ambience.volume,gain,dt*.2f);
+            }
+            if(current!=null && (current.distance>VoiceOut || (nearest!=current && best<VoiceIn && best+2<current.distance))) {
+                current.voice.volume=Mathf.MoveTowards(current.voice.volume,0,dt*.8f);
+                if(current.voice.volume<=.001f) {current.voice.Stop(); current=null; narrationStarted=false;}
+            } else if(current!=null) {
+                float gain=1-Mathf.Clamp01((current.distance-1)/(VoiceOut-1));
+                current.voice.volume=Mathf.MoveTowards(current.voice.volume,gain,dt*.8f);
+                if(narrationStarted && !current.voice.isPlaying) current.voice.volume=0;
+            }
+            if(current==null && nearest!=null && best<=VoiceIn) {
+                current=nearest; current.visited=true; current.voice.volume=0;
+                if(current.voice.clip!=null) {current.voice.Play(); narrationStarted=true;}
+            }
+            bool speaking=current!=null && current.voice.isPlaying;
+            suit.volume=Mathf.MoveTowards(suit.volume,speaking?.025f:.075f,dt*.1f);
+            int visited=0; foreach(var b in bodies) if(b.visited) visited++;
+            if(nearest!=null) hud.text=(best<VoiceOut?nearest.data.Name+"  |  "+nearest.data.Au.ToString("0.###")+" AU": "SOLAR DRIFT")
+                +"\n"+(best<VoiceOut && nearest.voice.clip==null?"VO not installed":(desktop?"WASD / Q E | SPACE brake":"Grip or pinch to fly | Both hands brake"))
+                +"\n"+visited+"/9 explored  |  "+velocity.magnitude.ToString("0.0")+" m/s";
+        }
+        Transform MakeStars() {
+            var g=new GameObject("Deep space stars"); var mesh=new Mesh();
+            var verts=new List<Vector3>(); var tris=new List<int>(); var rng=new System.Random(89);
+            for(int i=0;i<2300;i++) {
+                float y=(float)rng.NextDouble()*2-1, a=(float)rng.NextDouble()*Mathf.PI*2;
+                Vector3 n=new Vector3(Mathf.Sqrt(1-y*y)*Mathf.Cos(a),y,Mathf.Sqrt(1-y*y)*Mathf.Sin(a));
+                Vector3 right=Vector3.Cross(n,Mathf.Abs(y)>.95f?Vector3.right:Vector3.up).normalized;
+                Vector3 up=Vector3.Cross(n,right); float size=.13f+(float)Math.Pow(rng.NextDouble(),5)*.65f;
+                Vector3 p=n*400; int j=verts.Count;
+                verts.Add(p-right*size-up*size);verts.Add(p+right*size-up*size);verts.Add(p+right*size+up*size);verts.Add(p-right*size+up*size);
+                tris.Add(j);tris.Add(j+1);tris.Add(j+2);tris.Add(j);tris.Add(j+2);tris.Add(j+3);
+            }
+            mesh.SetVertices(verts); mesh.SetTriangles(tris,0); mesh.RecalculateBounds();
+            g.AddComponent<MeshFilter>().sharedMesh=mesh;
+            g.AddComponent<MeshRenderer>().material=Visuals.Material(null,new Color(.72f,.78f,.9f),true);
+            return g.transform;
+        }
+    }
+}

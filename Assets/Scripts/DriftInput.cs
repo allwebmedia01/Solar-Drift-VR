@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR;
+using UnityEngine.XR.Hands;
+using UnityEngine.InputSystem;
+
+namespace SolarDrift {
+    public sealed class DriftInput {
+        readonly List<XRHandSubsystem> hands = new();
+        public struct Hand { public bool valid, active, brake; public Vector3 pos, direction; public Quaternion rotation; }
+        public Hand Read(XRNode node,bool wasActive) {
+            var device=InputDevices.GetDeviceAtXRNode(node);
+            if(device.isValid && (device.characteristics & InputDeviceCharacteristics.Controller)!=0 &&
+                device.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 pos) &&
+                device.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion rot)) {
+                if(device.TryGetFeatureValue(CommonUsages.isTracked,out bool tracked) && !tracked) return default;
+                device.TryGetFeatureValue(CommonUsages.grip,out float grip);
+                device.TryGetFeatureValue(CommonUsages.primaryButton,out bool brake);
+                return new Hand {valid=true,active=grip>(wasActive?.35f:.55f),brake=brake,pos=pos,rotation=rot,direction=rot*Vector3.forward};
+            }
+            SubsystemManager.GetSubsystems(hands);
+            foreach(var sub in hands) {
+                if(!sub.running) continue;
+                var hand=node==XRNode.LeftHand?sub.leftHand:sub.rightHand;
+                if(!hand.isTracked || !hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose palm) ||
+                   !hand.GetJoint(XRHandJointID.Wrist).TryGetPose(out Pose wrist) ||
+                   !hand.GetJoint(XRHandJointID.MiddleMetacarpal).TryGetPose(out Pose middle) ||
+                   !hand.GetJoint(XRHandJointID.ThumbTip).TryGetPose(out Pose thumb) ||
+                   !hand.GetJoint(XRHandJointID.IndexTip).TryGetPose(out Pose index)) continue;
+                Vector3 aim=(middle.position-wrist.position).normalized;
+                if(aim.sqrMagnitude<.5f) continue;
+                bool pinch=Vector3.Distance(thumb.position,index.position)<(wasActive?.035f:.022f);
+                return new Hand {valid=true,active=pinch,pos=palm.position,rotation=Quaternion.LookRotation(aim),direction=aim};
+            }
+            return default;
+        }
+        public static bool Head(out Vector3 pos,out Quaternion rot) {
+            var head=InputDevices.GetDeviceAtXRNode(XRNode.Head);
+            pos=Vector3.zero; rot=Quaternion.identity;
+            return head.isValid && head.TryGetFeatureValue(CommonUsages.devicePosition,out pos) && head.TryGetFeatureValue(CommonUsages.deviceRotation,out rot);
+        }
+    }
+}

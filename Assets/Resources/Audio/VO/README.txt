@@ -1,0 +1,1 @@
+Place mono narration MP3, WAV or OGG here named sun, mercury, venus, earth, mars, jupiter, saturn, uranus, neptune. No audio files bundled in prototype. See tools/generate_vo.py or record docs/narration-th.json.

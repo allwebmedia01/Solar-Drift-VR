@@ -1,0 +1,1 @@
+Optional equirectangular albedo textures: sun.jpg, mercury.jpg, venus.jpg, earth.jpg, mars.jpg, jupiter.jpg, saturn.jpg, uranus.jpg, neptune.jpg. Use one file per resource ID. Record image attribution and license in docs/ASSETS.md. Built-in fallback is artistic, not scientific imagery.
