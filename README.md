@@ -44,3 +44,6 @@ Each main destination now has two gaze-controlled science observations before it
 
 ## V0.5 cinematic exploration
 Stationary observation-bay briefing, gaze start, EVA glove-shaped procedural hardware, illustrative sparse asteroid belt, comet dust/ion tails, solar magnetic loop and final 900 XP debrief. Start again or continue exploring. Optional intro/complete clips use Audio/VO/intro and Audio/VO/complete. No APK or headset test. The phenomena are illustrative, not ephemeris data.
+
+## V0.6 navigation and soundscape
+M (desktop), left controller secondary button or left thumb/little-finger pinch held 0.65 seconds toggles the world-space map and discovery log. Gaze at a planet name for 1.3 seconds to select a target, then gaze at Return to flight. Wrist indicator gives heading; HUD gives scene distance. Completed missions unlock facts in the log. Hold Shift (desktop), trigger with flight input (controller), or middle-finger pinch (hands) for boost; capped at 5.5 m/s only far from bodies, reduced near them. Original procedural two-layer music fades by region and ducks under narration/lessons. No APK built or hardware validation.

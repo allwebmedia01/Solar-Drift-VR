@@ -11,3 +11,6 @@ Scan a body to open a world-anchored experiment. Select each of two observations
 
 ## V0.5
 The opening and debrief are stationary, world-anchored panels; look at the desired action for 1.5 seconds. Restart clears mission XP and returns to the starting location. The belt, comet and solar loop are artistic scientific illustrations, not physical simulations. Glove meshes are fixed-pose approximations; no per-finger articulation yet.
+
+## V0.6
+Navigation is a schematic top-down map of current display positions. The discovery log is session-only; it resets on replay. No automatic steering, no forced head rotation. Boost is player-directed, with limited acceleration and a reduced speed cap near planets. The navigation panel pauses flight, orbital time and new lesson triggers. Soundscape is synthesized, not real sound in vacuum.

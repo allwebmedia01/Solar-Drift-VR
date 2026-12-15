@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace SolarDrift {
     public sealed class DriftInput {
         readonly List<XRHandSubsystem> hands = new();
-        public struct Hand { public bool valid, active, brake; public Vector3 pos, direction; public Quaternion rotation; }
+        public struct Hand { public bool valid, active, brake, boost, menu; public Vector3 pos, direction; public Quaternion rotation; }
         public Hand Read(XRNode node,bool wasActive) {
             var device=InputDevices.GetDeviceAtXRNode(node);
             if(device.isValid && (device.characteristics & InputDeviceCharacteristics.Controller)!=0 &&
@@ -16,7 +16,9 @@ namespace SolarDrift {
                 if(device.TryGetFeatureValue(CommonUsages.isTracked,out bool tracked) && !tracked) return default;
                 device.TryGetFeatureValue(CommonUsages.grip,out float grip);
                 device.TryGetFeatureValue(CommonUsages.primaryButton,out bool brake);
-                return new Hand {valid=true,active=grip>(wasActive ? .35f : .55f),brake=brake,pos=pos,rotation=rot,direction=rot*Vector3.forward};
+                device.TryGetFeatureValue(CommonUsages.trigger,out float trigger);
+                device.TryGetFeatureValue(CommonUsages.secondaryButton,out bool menu);
+                return new Hand {valid=true,active=grip>(wasActive ? .35f : .55f),brake=brake,boost=trigger>.75f,menu=menu,pos=pos,rotation=rot,direction=rot*Vector3.forward};
             }
             SubsystemManager.GetSubsystems(hands);
             foreach(var sub in hands) {
@@ -30,7 +32,9 @@ namespace SolarDrift {
                 Vector3 aim=(middle.position-wrist.position).normalized;
                 if(aim.sqrMagnitude<.5f) continue;
                 bool pinch=Vector3.Distance(thumb.position,index.position)<(wasActive ? .035f : .022f);
-                return new Hand {valid=true,active=pinch,pos=palm.position,rotation=Quaternion.LookRotation(aim),direction=aim};
+                bool boost=hand.GetJoint(XRHandJointID.MiddleTip).TryGetPose(out Pose tip)&&Vector3.Distance(thumb.position,tip.position)<.028f;
+                bool menu=hand.GetJoint(XRHandJointID.LittleTip).TryGetPose(out Pose little)&&Vector3.Distance(thumb.position,little.position)<.026f&&!pinch;
+                return new Hand {valid=true,active=pinch,boost=boost,menu=menu,pos=palm.position,rotation=Quaternion.LookRotation(aim),direction=aim};
             }
             return default;
         }
