@@ -15,7 +15,7 @@ namespace SolarDrift {
         readonly DriftInput.Hand[] hands=new DriftInput.Hand[2];
         readonly Transform[] thrusters=new Transform[2];
         readonly Renderer[] thrustRenderers=new Renderer[2];
-        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; SatelliteSystem satellites; readonly ThrusterFx[] fx=new ThrusterFx[2];
+        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; SatelliteSystem satellites; SpaceScenery scenery; FlightSequence sequence; readonly ThrusterFx[] fx=new ThrusterFx[2];
         AudioSource suit; Body current; Vector3 velocity; double days;
         bool desktop, paused, narrationStarted, hadFocus=true;
         float yaw,pitch;
@@ -39,10 +39,12 @@ namespace SolarDrift {
             head.tag="MainCamera";
             stars=Realism.Sky(); if(stars==null) stars=MakeStars();
             for(int i=0;i<2;i++) {
-                var g=GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name=i==0?"Left thruster":"Right thruster";
-                Destroy(g.GetComponent<Collider>()); g.transform.SetParent(rig,false); g.transform.localScale=new Vector3(.055f,.09f,.055f);
-                thrustRenderers[i]=g.GetComponent<Renderer>(); thrustRenderers[i].material=Visuals.Material(null,new Color(.1f,.7f,1),true);
-                thrusters[i]=g.transform; fx[i]=g.AddComponent<ThrusterFx>(); g.SetActive(false);
+                var handRig=new GameObject(i==0?"Left EVA glove":"Right EVA glove");handRig.transform.SetParent(rig,false);
+                EvaGlove.Create(handRig.transform,i==0);
+                var g=GameObject.CreatePrimitive(PrimitiveType.Capsule);g.name="Thruster nozzle";
+                Destroy(g.GetComponent<Collider>());g.transform.SetParent(handRig.transform,false);g.transform.localPosition=new Vector3(0,.035f,-.075f);g.transform.localRotation=Quaternion.Euler(90,0,0);g.transform.localScale=new Vector3(.038f,.065f,.038f);
+                thrustRenderers[i]=g.GetComponent<Renderer>();thrustRenderers[i].material=Visuals.Material(null,new Color(.1f,.7f,1),true);
+                thrusters[i]=handRig.transform;fx[i]=g.AddComponent<ThrusterFx>();handRig.SetActive(false);
             }
             foreach(var data in PlanetCatalog.All) CreateBody(data);
             gallery=new ScaleGallery(); satellites=new SatelliteSystem();
@@ -51,7 +53,7 @@ namespace SolarDrift {
             hud=new GameObject("Wrist guidance / status").AddComponent<TextMesh>();
             hud.transform.SetParent(head,false); hud.transform.localPosition=new Vector3(0,-.33f,1.15f);
             hud.anchor=TextAnchor.MiddleCenter; hud.alignment=TextAlignment.Center; hud.characterSize=.025f; hud.fontSize=48; hud.color=new Color(.68f,.9f,1);
-            MissionDirector.ApplyFont(hud); missions=new MissionDirector(head);
+            MissionDirector.ApplyFont(hud); missions=new MissionDirector(head); scenery=new SpaceScenery(); sequence=new FlightSequence(head);
             Application.onBeforeRender+=UpdateHead;
         }
         void OnDestroy() { Application.onBeforeRender-=UpdateHead; }
@@ -93,7 +95,7 @@ namespace SolarDrift {
             UpdateHead();
             desktop=!XRSettings.isDeviceActive;
             bool toggle=desktop ? (Keyboard.current!=null && Keyboard.current.tabKey.isPressed) : ScaleGallery.TogglePressed();
-            if(toggle&&!toggleHeld && !missions.InQuiz){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;satellites.SetVisible(!gallery.Active);foreach(var b in bodies){if(!gallery.Active){b.ambience.volume=0;b.ambience.Play();}}}
+            if(toggle&&!toggleHeld && !missions.InQuiz && !sequence.BlocksFlight){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;satellites.SetVisible(!gallery.Active);scenery.SetVisible(!gallery.Active);foreach(var b in bodies){if(!gallery.Active){b.ambience.volume=0;b.ambience.Play();}}}
             toggleHeld=toggle;
             if(gallery.Active){stars.position=head.position;hud.text="TRUE RELATIVE DIAMETERS\nTab / B to return";foreach(var t in thrusters)t.gameObject.SetActive(false);return;}
             Vector3 force=Vector3.zero; bool brake=false;
@@ -115,7 +117,7 @@ namespace SolarDrift {
                     hands[i]=input.Read(i==0?XRNode.LeftHand:XRNode.RightHand,hands[i].active);
                     var h=hands[i]; thrusters[i].gameObject.SetActive(h.valid);
                     if(!h.valid) continue;
-                    thrusters[i].localPosition=h.pos; thrusters[i].localRotation=h.rotation*Quaternion.Euler(90,0,0);
+                    thrusters[i].localPosition=h.pos; thrusters[i].localRotation=h.rotation;
                     thrustRenderers[i].material.SetColor("_Tint",h.active?new Color(.2f,1,1):new Color(.14f,.3f,.45f));
                     if(h.active) force+=rig.TransformDirection(h.direction);
                     brake|=h.brake;
@@ -125,6 +127,9 @@ namespace SolarDrift {
                 if(hands[0].active && hands[1].active) brake=true;
                 if(!hands[0].valid && !hands[1].valid) brake=true;
             }
+            int sequenceAction=sequence.Tick(dt,hadFocus&&!paused,missions.IsComplete&&!missions.InQuiz);
+            if(sequenceAction==2){missions.Reset();days=0;rig.position=new Vector3(0,4,-25);sequence.Reset();foreach(var b in bodies){b.voice.Stop();b.visited=false;}current=null;narrationStarted=false;}
+            if(sequence.BlocksFlight || sequenceAction!=0){brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             if(missions.InQuiz){brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             if(brake || missions.InQuiz || !hadFocus || paused){foreach(var effect in fx)effect.SetActive(false);}
             if(!hadFocus||paused) { brake=true; force=Vector3.zero; }
@@ -132,7 +137,8 @@ namespace SolarDrift {
             else if(force.sqrMagnitude>.01f) velocity=Vector3.ClampMagnitude(velocity+force.normalized*Accel*dt,MaxSpeed);
             else velocity=Vector3.MoveTowards(velocity,Vector3.zero,.45f*dt);
             // Slow orbital motion with actual relative periods. A model, not a live ephemeris.
-            if(!missions.InQuiz && hadFocus && !paused)days+=dt*.06;
+            if(!missions.InQuiz && !sequence.BlocksFlight && hadFocus && !paused)days+=dt*.06;
+            scenery.Tick(days,dt,head,hadFocus&&!paused&&!sequence.BlocksFlight&&!missions.InQuiz);
             foreach(var b in bodies) {
                 b.root.position=PlanetCatalog.Position(b.data,days);
                 float spin=b.data.SpinDays==0?0:(float)((days/b.data.SpinDays*360)%360);
@@ -152,7 +158,9 @@ namespace SolarDrift {
             if(next.magnitude>110) { next=next.normalized*110; velocity=Vector3.zero; }
             rig.position=next;
             stars.position=head.position;
+            if(sequence.BlocksFlight){hud.text=sequence.Status;foreach(var b in bodies){b.ambience.volume=Mathf.MoveTowards(b.ambience.volume,0,dt);b.voice.volume=Mathf.MoveTowards(b.voice.volume,0,dt);if(b.voice.volume<=.001f)b.voice.Stop();}current=null;narrationStarted=false;return;}
             UpdateAudio(dt);
+            if(!missions.InQuiz&&scenery.TryInspect(head,out string eventInfo))hud.text=eventInfo+"\n"+missions.Progress;
         }
         void UpdateAudio(float dt) {
             Body nearest=null; float best=float.MaxValue;
