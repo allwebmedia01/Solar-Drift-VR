@@ -1,5 +1,1 @@
-# Asset sourcing
-- NASA Solar System: https://science.nasa.gov/solar-system/ — reference science and imagery; verify each asset's credit, restrictions and third-party ownership before use.
-- NASA media guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
-- Solar System Scope textures: https://www.solarsystemscope.com/textures/ — review license and retain required attribution before importing.
-- The current runtime generates approximate planet colors, star geometry and synthetic audio. These are placeholders and are not real NASA surface maps or sound in vacuum.
+Planet maps by Solar System Scope, https://www.solarsystemscope.com/textures/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Imported via https://github.com/JiayuanZhu/solar-system-viz (renamed for Unity, compressed on import). Data-derived artistic composites, not raw scientific imagery. Venus surface map is not a visible-light cloud-top view. Atmospheric scattering and corona are artistic approximations. Audio represents suit electronics/sonification, not acoustic propagation in vacuum.

@@ -49,7 +49,7 @@ namespace SolarDrift {
                 tex.SetPixel(i,0,new Color(.84f,.72f,.53f,alpha));
             }
             tex.Apply();tex.wrapMode=TextureWrapMode.Clamp;
-            var m=Material(tex,Color.white,false);m.SetFloat("_Cutoff",.32f);
+            var ring=Resources.Load<Texture2D>("Planets/saturn_ring"); var m=Material(ring!=null?ring:tex,Color.white,false);m.SetFloat("_Cutoff",.18f);m.SetFloat("_Ring",1);
             g.AddComponent<MeshRenderer>().material=m;
         }
         // Artistic suit/electronic ambience, not sound recorded in vacuum.

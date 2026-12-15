@@ -37,7 +37,7 @@ namespace SolarDrift {
             cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=Color.black; cam.allowHDR=false;
             head.gameObject.AddComponent<AudioListener>();
             head.tag="MainCamera";
-            stars=MakeStars();
+            stars=Realism.Sky(); if(stars==null) stars=MakeStars();
             for(int i=0;i<2;i++) {
                 var g=GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name=i==0?"Left thruster":"Right thruster";
                 Destroy(g.GetComponent<Collider>()); g.transform.SetParent(rig,false); g.transform.localScale=new Vector3(.055f,.09f,.055f);
@@ -67,7 +67,8 @@ namespace SolarDrift {
             Destroy(sphere.GetComponent<Collider>());
             var texture=Resources.Load<Texture2D>("Planets/"+data.Id);
             if(texture==null) texture=Visuals.PlanetTexture(data);
-            sphere.GetComponent<Renderer>().material=Visuals.Material(texture,Color.white,data.Id=="sun");
+            var material=Visuals.Material(texture,Color.white,data.Id=="sun"); sphere.GetComponent<Renderer>().material=material;
+            Realism.Decorate(data,body.spin,material);
             if(data.Id=="saturn") Visuals.Rings(body.spin,data.Radius);
             body.voice=MakeAudio(body.root,"VO",Resources.Load<AudioClip>("Audio/VO/"+data.Id),false);
             var ambience=Resources.Load<AudioClip>("Audio/Ambience/"+data.Id);

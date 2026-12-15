@@ -27,3 +27,6 @@ Thai VO scripts: docs/narration-th.json. Import recorded files in Assets/Resourc
 - Confirm stable 72 Hz or better on actual hardware, comfort and audio levels; tune before public exhibition.
    
 References: docs/ASSETS.md; Unity OpenXR Meta Quest setup: https://docs.unity.com/en-us/engine/6000.0/manual/xr/configuring-project-for/meta-quest-develop
+
+## V0.2 visual upgrade
+13 imported 2K textures, celestial sky, Earth night lights and independent clouds, Saturn ring alpha, approximate atmospheric rims and solar corona. Android ASTC import. See docs/ASSETS.md. No APK built; compile and headset performance remain untested.
