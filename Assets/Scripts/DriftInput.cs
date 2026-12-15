@@ -11,13 +11,13 @@ namespace SolarDrift {
         public Hand Read(XRNode node,bool wasActive) {
             var device=InputDevices.GetDeviceAtXRNode(node);
             if(device.isValid && (device.characteristics & InputDeviceCharacteristics.Controller)!=0 &&
-                device.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 pos) &&
-                device.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion rot)) {
-                if(device.TryGetFeatureValue(CommonUsages.isTracked,out bool tracked) && !tracked) return default;
-                device.TryGetFeatureValue(CommonUsages.grip,out float grip);
-                device.TryGetFeatureValue(CommonUsages.primaryButton,out bool brake);
-                device.TryGetFeatureValue(CommonUsages.trigger,out float trigger);
-                device.TryGetFeatureValue(CommonUsages.secondaryButton,out bool menu);
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.devicePosition,out Vector3 pos) &&
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.deviceRotation,out Quaternion rot)) {
+                if(device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked,out bool tracked) && !tracked) return default;
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.grip,out float grip);
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out bool brake);
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.trigger,out float trigger);
+                device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out bool menu);
                 return new Hand {valid=true,active=grip>(wasActive ? .35f : .55f),brake=brake,boost=trigger>.75f,menu=menu,pos=pos,rotation=rot,direction=rot*Vector3.forward};
             }
             SubsystemManager.GetSubsystems(hands);
@@ -41,7 +41,7 @@ namespace SolarDrift {
         public static bool Head(out Vector3 pos,out Quaternion rot) {
             var head=InputDevices.GetDeviceAtXRNode(XRNode.Head);
             pos=Vector3.zero; rot=Quaternion.identity;
-            return head.isValid && head.TryGetFeatureValue(CommonUsages.devicePosition,out pos) && head.TryGetFeatureValue(CommonUsages.deviceRotation,out rot);
+            return head.isValid && head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.devicePosition,out pos) && head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.deviceRotation,out rot);
         }
     }
 }

@@ -93,7 +93,7 @@ namespace SolarDrift {
             float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
             UpdateHead();
             desktop=!XRSettings.isDeviceActive;
-            presenceKnown=!desktop&&InputDevices.GetDeviceAtXRNode(XRNode.Head).TryGetFeatureValue(CommonUsages.userPresence,out wearing);
+            presenceKnown=!desktop&&InputDevices.GetDeviceAtXRNode(XRNode.Head).TryGetFeatureValue(UnityEngine.XR.CommonUsages.userPresence,out wearing);
             if(presenceKnown&&!wearing){absentTime+=dt;if(absentTime>=30)pendingReset=true;}else absentTime=0;
             if(pendingReset&&presenceKnown&&wearing&&hadFocus&&!paused){pendingReset=false;ResetSession();}
             if(Keyboard.current!=null&&Keyboard.current.f9Key.wasPressedThisFrame)ResetSession();
