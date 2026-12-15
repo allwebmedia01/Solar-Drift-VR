@@ -30,3 +30,6 @@ References: docs/ASSETS.md; Unity OpenXR Meta Quest setup: https://docs.unity.co
 
 ## V0.2 visual upgrade
 13 imported 2K textures, celestial sky, Earth night lights and independent clouds, Saturn ring alpha, approximate atmospheric rims and solar corona. Android ASTC import. See docs/ASSETS.md. No APK built; compile and headset performance remain untested.
+
+## Relative diameter gallery
+Desktop Tab or right controller secondary button toggles a separate comparison of the Sun and eight planets, scaled using mean diameters (Earth = 0.12 scene metres). Spacing is illustrative, not astronomical. Flight is disabled while comparing. Bare-hand toggle not implemented yet.

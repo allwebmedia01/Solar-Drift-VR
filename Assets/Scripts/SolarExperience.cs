@@ -15,7 +15,7 @@ namespace SolarDrift {
         readonly DriftInput.Hand[] hands=new DriftInput.Hand[2];
         readonly Transform[] thrusters=new Transform[2];
         readonly Renderer[] thrustRenderers=new Renderer[2];
-        Transform rig, head, stars; TextMesh hud;
+        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld;
         AudioSource suit; Body current; Vector3 velocity; double days;
         bool desktop, paused, narrationStarted, hadFocus=true;
         float yaw,pitch;
@@ -45,6 +45,7 @@ namespace SolarDrift {
                 thrusters[i]=g.transform; g.SetActive(false);
             }
             foreach(var data in PlanetCatalog.All) CreateBody(data);
+            gallery=new ScaleGallery();
             suit=head.gameObject.AddComponent<AudioSource>(); suit.clip=Visuals.Ambience(12,0); suit.loop=true; suit.volume=.075f; suit.spatialBlend=0; suit.Play();
             hud=new GameObject("Wrist guidance / status").AddComponent<TextMesh>();
             hud.transform.SetParent(head,false); hud.transform.localPosition=new Vector3(0,-.33f,1.15f);
@@ -89,6 +90,10 @@ namespace SolarDrift {
             float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
             UpdateHead();
             desktop=!XRSettings.isDeviceActive;
+            bool toggle=desktop ? (Keyboard.current!=null && Keyboard.current.tabKey.isPressed) : ScaleGallery.TogglePressed();
+            if(toggle&&!toggleHeld){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;}
+            toggleHeld=toggle;
+            if(gallery.Active){stars.position=head.position;hud.text="TRUE RELATIVE DIAMETERS | 1 Earth = 0.12 m\n".Replace("\n","\\n");hud.text="TRUE RELATIVE DIAMETERS\nTab / secondary button to return";return;}
             Vector3 force=Vector3.zero; bool brake=false;
             if(desktop) {
                 var k=Keyboard.current; var m=Mouse.current;
