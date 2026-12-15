@@ -1,1 +1,3 @@
 Planet maps by Solar System Scope, https://www.solarsystemscope.com/textures/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Imported via https://github.com/JiayuanZhu/solar-system-viz (renamed for Unity, compressed on import). Data-derived artistic composites, not raw scientific imagery. Venus surface map is not a visible-light cloud-top view. Atmospheric scattering and corona are artistic approximations. Audio represents suit electronics/sonification, not acoustic propagation in vacuum.
+
+Moon, Io, Europa and Titan maps: Solar System Scope CC BY 4.0, sourced via https://github.com/Sanghel/solar-system-3d/tree/develop/public/textures/satellites; renamed and compressed on import.

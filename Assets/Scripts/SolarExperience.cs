@@ -15,7 +15,7 @@ namespace SolarDrift {
         readonly DriftInput.Hand[] hands=new DriftInput.Hand[2];
         readonly Transform[] thrusters=new Transform[2];
         readonly Renderer[] thrustRenderers=new Renderer[2];
-        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; readonly ThrusterFx[] fx=new ThrusterFx[2];
+        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; SatelliteSystem satellites; readonly ThrusterFx[] fx=new ThrusterFx[2];
         AudioSource suit; Body current; Vector3 velocity; double days;
         bool desktop, paused, narrationStarted, hadFocus=true;
         float yaw,pitch;
@@ -45,7 +45,8 @@ namespace SolarDrift {
                 thrusters[i]=g.transform; fx[i]=g.AddComponent<ThrusterFx>(); g.SetActive(false);
             }
             foreach(var data in PlanetCatalog.All) CreateBody(data);
-            gallery=new ScaleGallery();
+            gallery=new ScaleGallery(); satellites=new SatelliteSystem();
+            foreach(var b in bodies) satellites.Attach(b.data.Id,b.root); satellites.Tick(0);
             suit=head.gameObject.AddComponent<AudioSource>(); suit.clip=Visuals.Ambience(12,0); suit.loop=true; suit.volume=.075f; suit.spatialBlend=0; suit.Play();
             hud=new GameObject("Wrist guidance / status").AddComponent<TextMesh>();
             hud.transform.SetParent(head,false); hud.transform.localPosition=new Vector3(0,-.33f,1.15f);
@@ -92,7 +93,7 @@ namespace SolarDrift {
             UpdateHead();
             desktop=!XRSettings.isDeviceActive;
             bool toggle=desktop ? (Keyboard.current!=null && Keyboard.current.tabKey.isPressed) : ScaleGallery.TogglePressed();
-            if(toggle&&!toggleHeld && !missions.InQuiz){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;}
+            if(toggle&&!toggleHeld && !missions.InQuiz){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;satellites.SetVisible(!gallery.Active);foreach(var b in bodies){if(!gallery.Active){b.ambience.volume=0;b.ambience.Play();}}}
             toggleHeld=toggle;
             if(gallery.Active){stars.position=head.position;hud.text="TRUE RELATIVE DIAMETERS\nTab / B to return";foreach(var t in thrusters)t.gameObject.SetActive(false);return;}
             Vector3 force=Vector3.zero; bool brake=false;
@@ -136,6 +137,7 @@ namespace SolarDrift {
                 float spin=b.data.SpinDays==0?0:(float)((days/b.data.SpinDays*360)%360);
                 b.spin.localRotation=Quaternion.Euler(0,0,b.data.Tilt)*Quaternion.Euler(0,spin,0);
             }
+            satellites.Tick(days);
             Vector3 next=rig.position+velocity*dt; Vector3 offset=head.position-rig.position;
             foreach(var b in bodies) {
                 Vector3 delta=next+offset-b.root.position; float limit=b.data.Radius+.65f;
@@ -145,6 +147,7 @@ namespace SolarDrift {
                     float inward=Vector3.Dot(velocity,n); if(inward<0) velocity-=n*inward;
                 }
             }
+            satellites.ResolveCollision(ref next,offset,ref velocity);
             if(next.magnitude>110) { next=next.normalized*110; velocity=Vector3.zero; }
             rig.position=next;
             stars.position=head.position;
@@ -173,7 +176,10 @@ namespace SolarDrift {
             bool speaking=current!=null && current.voice.isPlaying;
             suit.volume=Mathf.MoveTowards(suit.volume,speaking?.025f:.075f,dt*.1f);
             int visited=0; foreach(var b in bodies) if(b.visited) visited++;
-            if(nearest!=null) hud.text=missions.Tick(nearest.data,nearest.root.position,best,velocity.magnitude,dt,desktop,hadFocus&&!paused);
+            if(nearest!=null) {
+                hud.text=missions.Tick(nearest.data,nearest.root.position,best,velocity.magnitude,dt,desktop,hadFocus&&!paused);
+                if(!missions.InQuiz&&hadFocus&&!paused&&satellites.TryInspect(head,out string moonInfo))hud.text=moonInfo+"\n"+missions.Progress;
+            }
         }
         Transform MakeStars() {
             var g=new GameObject("Deep space stars"); var mesh=new Mesh();

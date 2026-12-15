@@ -10,7 +10,7 @@ namespace SolarDrift {
             {"sun",new("ดวงอาทิตย์สร้างพลังงานจากฟิวชันในแกนกลาง","พลังงานของดวงอาทิตย์เกิดจากอะไร?",1,"การเผาไหม้","นิวเคลียร์ฟิวชัน","การสะท้อนแสง")},
             {"mercury",new("ดาวพุธโคจรรอบดวงอาทิตย์ประมาณ 88 วันโลก","ดาวพุธใช้เวลาโคจรหนึ่งรอบเท่าไร?",0,"88 วัน","365 วัน","687 วัน")},
             {"venus",new("บรรยากาศหนาทำให้ดาวศุกร์ร้อนที่สุด","เหตุใดดาวศุกร์จึงร้อนมาก?",2,"ไม่มีแรงโน้มถ่วง","มีวงแหวน","ภาวะเรือนกระจก")},
-            {"earth",new("แกนโลกเอียงประมาณ 23.4 องศา ทำให้เกิดฤดูกาล","ฤดูกาลของโลกเกิดจากอะไรเป็นหลัก?",1,"ดวงจันทร์","แกนโลกเอียง","ดาวอาทิตย์หมุน")},
+            {"earth",new("แกนโลกเอียงประมาณ 23.4 องศา ทำให้เกิดฤดูกาล","ฤดูกาลของโลกเกิดจากอะไรเป็นหลัก?",1,"ดวงจันทร์","แกนโลกเอียง","ดวงอาทิตย์หมุน")},
             {"mars",new("เหล็กออกไซด์ทำให้พื้นผิวดาวอังคารมีสีแดง","อะไรทำให้ดาวอังคารมีสีแดง?",0,"เหล็กออกไซด์","น้ำแข็ง","เมฆมีเทน")},
             {"jupiter",new("จุดแดงใหญ่คือพายุขนาดมหึมาบนดาวพฤหัสบดี","จุดแดงใหญ่คืออะไร?",2,"ภูเขาไฟ","มหาสมุทร","พายุ")},
             {"saturn",new("วงแหวนดาวเสาร์มีอนุภาคน้ำแข็งและหิน","วงแหวนดาวเสาร์ประกอบด้วยอะไร?",1,"แสง","น้ำแข็งและหิน","โลหะทั้งแผ่น")},
@@ -21,6 +21,7 @@ namespace SolarDrift {
         GameObject panel; TextMesh[] options; TextMesh prompt,feedback; Lesson quiz; string id,scanId;
         float scan,dwell,away,finish;int selected=-1; bool completed; int score;
         public bool InQuiz=>panel!=null;
+        public string Progress=>solved.Count+"/9  |  "+score+" XP";
         public MissionDirector(Transform h){head=h;}
         public static void ApplyFont(TextMesh text){
             var font=Resources.Load<Font>("Fonts/Sarabun-Regular");
@@ -62,6 +63,7 @@ namespace SolarDrift {
             if(hit>=0){away=0;dwell+=dt;}else{dwell=0;away=Vector3.Angle(head.forward,panel.transform.position-head.position)>35?away+dt:0;if(away>3){Close();return;}}
             for(int i=0;i<3;i++)options[i].color=i==hit?new Color(.25f,1,.85f):new Color(.8f,.95f,1);
             if(hit<0)return;
+            if(dwell<0){feedback.text="ลองอีกครั้ง";return;}
             feedback.text="เลือกคำตอบ "+Mathf.FloorToInt(dwell/2*100)+"%";
             if(dwell<2)return;
             if(hit==quiz.correct){solved.Add(id);score+=100;completed=true;feedback.text="ถูกต้อง!  +100 XP";options[hit].color=Color.green;}

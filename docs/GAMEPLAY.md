@@ -2,3 +2,6 @@
 Explore freely; approach a body, slow down and look at it for three seconds to scan. A stationary world-space quiz asks about the observed body; look at an answer for two seconds. Correct answers earn 100 XP and one discovery. Look away for three seconds to dismiss. Nine discoveries earn the Solar System Explorer title. No time pressure and no forced camera rotation. Thruster exhaust and audio are fictional suit feedback, not sound in vacuum.
 Science reference: https://science.nasa.gov/solar-system/planets/ and https://nssdc.gsfc.nasa.gov/planetary/factsheet/
 Next: narrated mission onboarding, actual VO clips, physically motivated eclipse demo, lunar exploration, hand models and an accessibility/comfort pass. Test Thai combining marks and gaze dwell on device.
+
+Bonus observations: four natural satellites with approximate orbital periods and synchronous rotation. Display radius, orbit distance and initial phase are compressed/illustrative. Satellite observations are additional learning, not required for the nine main discoveries.
+References: https://science.nasa.gov/moon/ and https://science.nasa.gov/jupiter/moons/ and https://science.nasa.gov/saturn/moons/titan/.
