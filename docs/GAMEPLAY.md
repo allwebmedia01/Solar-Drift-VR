@@ -5,3 +5,6 @@ Next: narrated mission onboarding, actual VO clips, physically motivated eclipse
 
 Bonus observations: four natural satellites with approximate orbital periods and synchronous rotation. Display radius, orbit distance and initial phase are compressed/illustrative. Satellite observations are additional learning, not required for the nine main discoveries.
 References: https://science.nasa.gov/moon/ and https://science.nasa.gov/jupiter/moons/ and https://science.nasa.gov/saturn/moons/titan/.
+
+## Interactive Astronomy Lab (V0.4)
+Scan a body to open a world-anchored experiment. Select each of two observations by looking at its control for 1.3 seconds. After observing both, gaze at the quiz control. The nine demos are qualitative, illustrative visualizations, not quantitative physical simulations. The greenhouse comparison is hypothetical, the Mars channel is illustrative, the eclipse uses schematic alignment, and wind particle speeds represent a relative comparison. Flight and orbital time pause during experiments. The nine existing questions and 900 XP completion remain.

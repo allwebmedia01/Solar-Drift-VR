@@ -126,12 +126,13 @@ namespace SolarDrift {
                 if(!hands[0].valid && !hands[1].valid) brake=true;
             }
             if(missions.InQuiz){brake=true;force=Vector3.zero;velocity=Vector3.zero;}
+            if(brake || missions.InQuiz || !hadFocus || paused){foreach(var effect in fx)effect.SetActive(false);}
             if(!hadFocus||paused) { brake=true; force=Vector3.zero; }
             if(brake) velocity=Vector3.MoveTowards(velocity,Vector3.zero,8*dt);
             else if(force.sqrMagnitude>.01f) velocity=Vector3.ClampMagnitude(velocity+force.normalized*Accel*dt,MaxSpeed);
             else velocity=Vector3.MoveTowards(velocity,Vector3.zero,.45f*dt);
             // Slow orbital motion with actual relative periods. A model, not a live ephemeris.
-            days+=dt*.06;
+            if(!missions.InQuiz && hadFocus && !paused)days+=dt*.06;
             foreach(var b in bodies) {
                 b.root.position=PlanetCatalog.Position(b.data,days);
                 float spin=b.data.SpinDays==0?0:(float)((days/b.data.SpinDays*360)%360);
@@ -174,7 +175,7 @@ namespace SolarDrift {
                 if(current.voice.clip!=null) {current.voice.Play(); narrationStarted=true;}
             }
             bool speaking=current!=null && current.voice.isPlaying;
-            suit.volume=Mathf.MoveTowards(suit.volume,speaking?.025f:.075f,dt*.1f);
+            suit.volume=Mathf.MoveTowards(suit.volume,speaking ? .025f : .075f,dt*.1f);
             int visited=0; foreach(var b in bodies) if(b.visited) visited++;
             if(nearest!=null) {
                 hud.text=missions.Tick(nearest.data,nearest.root.position,best,velocity.magnitude,dt,desktop,hadFocus&&!paused);

@@ -18,7 +18,7 @@ namespace SolarDrift {
             {"neptune",new("ดาวเนปจูนใช้เวลาประมาณ 165 ปีโลกในการโคจร","หนึ่งปีบนดาวเนปจูนยาวเท่าไร?",2,"12 ปีโลก","29 ปีโลก","165 ปีโลก")}
         };
         readonly Transform head; readonly HashSet<string> solved=new();
-        GameObject panel; TextMesh[] options; TextMesh prompt,feedback; Lesson quiz; string id,scanId;
+        GameObject panel; AstronomyLab lab; TextMesh[] options; TextMesh prompt,feedback; Lesson quiz; string id,scanId;
         float scan,dwell,away,finish;int selected=-1; bool completed; int score;
         public bool InQuiz=>panel!=null;
         public string Progress=>solved.Count+"/9  |  "+score+" XP";
@@ -30,7 +30,7 @@ namespace SolarDrift {
         public string Tick(PlanetData p,Vector3 target,float dist,float speed,float dt,bool desktop,bool focused){
             string status=solved.Count+"/9  |  "+score+" XP";
             if(!focused)return "หยุดชั่วคราว";
-            if(InQuiz){UpdateQuiz(dt);return "ภารกิจสำรวจ  |  "+status;}
+            if(InQuiz){if(lab!=null){int result=lab.Tick(dt);if(result==1){lab.Dispose();lab=null;BuildQuiz();}else if(result==-1)Close();}else UpdateQuiz(dt);return "ภารกิจสำรวจ  |  "+status;}
             if(solved.Count==9)return "สำรวจครบแล้ว!  |  "+status+"\nSolar System Explorer";
             if(scanId!=p.Id){scanId=p.Id;scan=0;}
             bool aimed=Vector3.Angle(head.forward,target-head.position)<22;
@@ -50,6 +50,10 @@ namespace SolarDrift {
         void Open(PlanetData p){
             id=p.Id;quiz=lessons[id];selected=-1;dwell=away=finish=0;completed=false;
             panel=new GameObject("World anchored science challenge");panel.transform.position=head.position+head.forward*1.85f;panel.transform.rotation=head.rotation;
+            lab=new AstronomyLab(panel.transform,head,id); 
+        }
+        void BuildQuiz(){
+            selected=-1;dwell=away=finish=0;completed=false;
             prompt=MakeText("Question",new Vector3(0,.27f,0),quiz.fact+"\n"+quiz.question,.018f);
             feedback=MakeText("Feedback",new Vector3(0,-.43f,0),"มองคำตอบค้าง 2 วินาที | มองออกด้านข้างเพื่อปิด",.014f);
             options=new TextMesh[3];
@@ -69,6 +73,6 @@ namespace SolarDrift {
             if(hit==quiz.correct){solved.Add(id);score+=100;completed=true;feedback.text="ถูกต้อง!  +100 XP";options[hit].color=Color.green;}
             else{feedback.text="ลองอีกครั้ง";dwell=-1.1f;}
         }
-        void Close(){Object.Destroy(panel);panel=null;scan=0;}
+        void Close(){if(lab!=null){lab.Dispose();lab=null;}Object.Destroy(panel);panel=null;scan=0;}
     }
 }

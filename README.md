@@ -38,3 +38,6 @@ Desktop Tab or right controller secondary button toggles a separate comparison o
 Approach within 4.5 scene metres, slow down below 0.7 m/s and look at a body for 3 seconds to scan. Answer by looking at an option for 2 seconds, or look away from the panel for 3 seconds to dismiss. Each correct answer awards 100 XP, once per destination. All nine discoveries complete the challenge. Thai Sarabun font included under OFL; shaping and text size require Unity/device testing. Thruster visual/audio feedback is synthetic. See docs/GAMEPLAY.md. No APK built.
 
 Bonus moons: Moon, Io, Europa and Titan with imported maps, orbital periods, synchronous rotation and Thai facts displayed when nearby and looking toward them. These are bonus observations, not extra XP requirements. Model distances are compressed.
+
+## V0.4 interactive astronomy lab
+Each main destination now has two gaze-controlled science observations before its quiz: solar energy, Mercury temperatures, Venus greenhouse effect, eclipse geometry, Martian water clues, Jovian storms, Saturn ring particles, Uranus axial tilt and Neptune wind. These are schematic educational visualizations. No APK built.
