@@ -65,3 +65,6 @@ Use `Unity -batchmode -nographics -quit -projectPath <project> -buildTarget Andr
 
 ## V2 foundation
 Offline ASTRA prompts, free or timed 5/10/15-minute sessions, target routing, simulated suit energy and oxygen timer, real mission debrief and anonymous local aggregate records. Comfort and photo hooks are available for additional menus. No cloud AI or new recorded voice files. Device testing pending.
+
+### V2 Science Center
+15 optional gaze-controlled experiments with three selectable states, comfort speed setting and screenshot request, accessible from Navigation. Observe at least two choices to record a bonus discovery. Relative diameter gallery is available in free exploration to prevent pausing timed sessions. These are schematic educational demos, not full simulations. Device screenshot behavior untested.

@@ -11,6 +11,7 @@ namespace SolarDrift {
         int minutes,previousCount=-1;float remaining,elapsed,energy=100,noticeTime,guideTime;string notice="",hint="";
         bool ended,recorded,visible=true;public bool Started{get;private set;}
         public float SpeedFactor{get;private set;}=1;
+        public bool Timed=>Started&&!ended&&minutes>0;
         public bool LowEnergy=>minutes>0&&!ended&&energy<8;
         public string Summary=>"ค้นพบ "+missions.DiscoveredCount+"/9 | "+missions.Score+" XP\nสิ่งค้นพบเสริม "+bonuses.Count+" | "+Mathf.FloorToInt(elapsed/60)+" นาที "+Mathf.FloorToInt(elapsed%60)+" วินาที";
         public string Stats=>"รอบที่บันทึก "+PlayerPrefs.GetInt("sd.sessions",0)+" | XP สะสม "+PlayerPrefs.GetInt("sd.totalxp",0);
