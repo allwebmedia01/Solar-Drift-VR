@@ -5,7 +5,7 @@ namespace SolarDrift {
     public sealed class ScienceWorkbench {
         readonly Transform head;readonly ExhibitionSuite exhibit;
         GameObject root,model;TextMesh info;readonly List<TextMesh> buttons=new();readonly List<Material> mats=new();readonly List<Transform> bodies=new();readonly List<LineRenderer> lines=new();
-        Vector3 anchorPosition;Quaternion anchorRotation;int topic=-1,setting=1,menuPage,hover=-1,seen;float time,dwell;bool locked;
+        Vector3 anchorPosition;Quaternion anchorRotation;int topic=-1,setting=1,menuPage,hover=-1,seen;Vector2 orbitP,orbitV;float orbitAccumulator;float time,dwell;bool locked;
         static readonly string[] Topics={"แรงโน้มถ่วง","สร้างดาวเคราะห์","วงโคจร","เขตเอื้อต่อชีวิต","ปรับสภาพดาว","ข้างขึ้นข้างแรม","แรงไทดัล","สนามแม่เหล็ก","ออโรรา","ลมสุริยะ","สเปกตรัม","ดอปเพลอร์","กาแล็กซีชนกัน","จักรวาลขยายตัว","มาตราส่วนจักรวาล"};
         static readonly string[][] Choices={
             new[]{"0.5 มวลโลก","1 มวลโลก","2 มวลโลก"},new[]{"ดาวหิน","ดาวแก๊ส","ดาวน้ำแข็ง"},new[]{"0.7 v","1.0 v","1.42 v"},new[]{"0.6 AU","1 AU","1.8 AU"},new[]{"หนาว / เบาบาง","เพิ่มความดัน","เพิ่มความร้อน"},new[]{"จันทร์ดับ","ครึ่งดวง","เต็มดวง"},new[]{"ระยะ 2 เท่า","ระยะเดิม","ระยะครึ่งหนึ่ง"},new[]{"ไม่มีสนาม","สนามอ่อน","สนามแรง"},new[]{"อนุภาคน้อย","ปานกลาง","อนุภาคมาก"},new[]{"300 km/s","500 km/s","800 km/s"},new[]{"ไฮโดรเจน","โซเดียม","ต่อเนื่อง"},new[]{"เข้าหา","หยุดนิ่ง","ถอยห่าง"},new[]{"ก่อนเข้าใกล้","ผ่านใกล้กัน","รวมตัว"},new[]{"เริ่มต้น","ขยาย 1.5 เท่า","ขยาย 2 เท่า"},new[]{"โลก / ดวงอาทิตย์","ระบบสุริยะ","ทางช้างเผือก"}
@@ -43,25 +43,26 @@ namespace SolarDrift {
                 case 0: Sphere(Vector3.zero,.40f,White,"earth");Sphere(new Vector3(.36f,.12f,0),.07f,Cyan);break;
                 case 1: Sphere(Vector3.zero,.40f,White,new[]{"earth","jupiter","neptune"}[setting]);break;
                 case 4: Sphere(Vector3.zero,.40f,Color.Lerp(Cyan,Gold,setting/2f),"mars");break;
-                case 2:case 3:Sphere(Vector3.zero,.13f,White,"sun");Orbit(.30f,Gray);Sphere(Vector3.zero,.065f,Cyan,"earth");break;
-                case 5:Sphere(new Vector3(-.49f,0,0),.18f,White,"sun");Sphere(Vector3.zero,.24f,White,"earth");Sphere(Vector3.zero,.10f,White,"moon");break;
+                case 2:case 3:Sphere(Vector3.zero,.13f,White,"sun");Orbit(.30f,Gray);Sphere(Vector3.zero,.065f,Cyan,"earth");orbitP=Vector2.right;orbitV=Vector2.up*new[]{.7f,1f,1.42f}[setting];orbitAccumulator=0;break;
+                case 5:Sphere(new Vector3(-.49f,0,0),.18f,White,"sun");Sphere(Vector3.zero,.24f,White,"earth");var moon=Sphere(Vector3.zero,.10f,White,"moon");var mm=moon.GetComponent<Renderer>().sharedMaterial;mm.SetFloat("_Emissive",0);mm.SetFloat("_UseLocalLight",1);break;
                 case 6:Sphere(Vector3.zero,.25f,White,"earth");Sphere(Vector3.zero,.10f,White,"moon");Orbit(.17f,Cyan);break;
                 case 7:case 8:case 9:Sphere(Vector3.zero,.26f,White,"earth");for(int i=0;i<8;i++)Line(i%2==0?Cyan:Gold,40);break;
-                case 10:case 11:for(int i=0;i<24;i++){float h=(i/24f)*.8f;var l=Line(Color.HSVToRGB(h,.85f,.95f));l.widthMultiplier=.023f;l.SetPosition(0,new Vector3(-.48f+i*.042f,-.10f,0));l.SetPosition(1,new Vector3(-.48f+i*.042f,.13f,0));}for(int i=0;i<4;i++)Line(Color.black);break;
+                case 10:case 11:for(int i=0;i<24;i++){float h=(1-i/23f)*.8f;var l=Line(Color.HSVToRGB(h,.85f,.95f));l.widthMultiplier=.023f;l.SetPosition(0,new Vector3(-.48f+i*.042f,-.10f,0));l.SetPosition(1,new Vector3(-.48f+i*.042f,.13f,0));}for(int i=0;i<4;i++)Line(Color.black);break;
                 case 12:case 13:for(int i=0;i<64;i++)Sphere(Vector3.zero,.016f,i%2==0?Cyan:Gold);break;
                 case 14:Sphere(new Vector3(-.38f,0,0),.12f,Cyan,"earth");Sphere(new Vector3(.27f,0,0),.45f,Gold,"sun");break;
             }
             Animate(0);
         }
+        static Vector2 OrbitAcceleration(Vector2 p){float r=Mathf.Max(.08f,p.magnitude);return -p/(r*r*r);}
         void Animate(float dt){
             if(topic<0)return;time+=dt;float a=time*.6f;
             switch(topic){
                 case 0:{float mass=new[]{.5f,1f,2f}[setting];float g=9.81f*mass;float t=time%Mathf.Sqrt(4/g);bodies[1].localPosition=new Vector3(.36f,.20f-.20f*(.5f*g*t*t),0);info.text="รัศมีเท่าโลก | g = "+g.ToString("0.00")+" m/s²\nความเร่งเพิ่มตามมวลเมื่อรัศมีคงที่";break;}
                 case 1:bodies[0].Rotate(Vector3.up,dt*10);info.text=new[]{"ดาวหิน: พื้นผิวแข็ง","ดาวแก๊สยักษ์: ไฮโดรเจนและฮีเลียมเป็นหลัก","ดาวน้ำแข็งยักษ์: สารระเหยหนักกว่าในส่วนภายใน"}[setting]+"\nตัวอย่างองค์ประกอบ ไม่ใช่การสร้างดาวด้วยฟิสิกส์";break;
-                case 2:{float v=new[]{.7f,1f,1.42f}[setting];float r=setting==2 ? .3f+Mathf.Repeat(time*.09f,.24f):.30f*(1-(1-v)*Mathf.Abs(Mathf.Sin(a)));bodies[1].localPosition=new Vector3(r*Mathf.Cos(a*v),r*Mathf.Sin(a*v),0);info.text=new[]{"ช้ากว่าความเร็ววงกลม: วงโคจรเปลี่ยน","ความเร็ววงกลม v = √(GM/r)","ประมาณ √2 v: ถึงความเร็วหลุดพ้นในอุดมคติ"}[setting]+"\nเส้นทางแสดงหลักการ ไม่ใช่การคำนวณวงโคจรจริง";break;}
+                case 2:{orbitAccumulator+=dt*.65f;const float h=.005f;while(orbitAccumulator>=h){orbitAccumulator-=h;Vector2 acc=OrbitAcceleration(orbitP);orbitV+=acc*(h*.5f);orbitP+=orbitV*h;orbitV+=OrbitAcceleration(orbitP)*(h*.5f);if(orbitP.magnitude>1.75f||orbitP.magnitude<.12f){orbitP=Vector2.right;orbitV=Vector2.up*new[]{.7f,1f,1.42f}[setting];break;}}bodies[1].localPosition=new Vector3(.30f*orbitP.x,.30f*orbitP.y,0);info.text=new[]{"ช้ากว่าความเร็ววงกลม: วงโคจรรี","ความเร็ววงกลม v = √(GM/r)","ประมาณ √2 v: ถึงความเร็วหลุดพ้นในอุดมคติ"}[setting]+"\nแบบจำลองแรงโน้มถ่วงสองวัตถุในหน่วยสัมพัทธ์";break;}
                 case 3:{float au=new[]{.6f,1f,1.8f}[setting];bodies[1].localPosition=new Vector3(.24f*au*Mathf.Cos(a),.24f*au*Mathf.Sin(a),0);info.text="ระยะ "+au.ToString("0.0")+" AU | พลังงานแสง "+(1/(au*au)).ToString("0.00")+" เท่าของโลก\nน้ำผิวดาวขึ้นกับบรรยากาศด้วย ไม่รับประกันสิ่งมีชีวิต";break;}
                 case 4:info.text=new[]{"ดาวอังคารจริงมีอากาศเบาบางและหนาว","สมมติเพิ่มความดัน: ต้องมีแหล่งแก๊ส","สมมติเพิ่มความร้อน: ไม่ได้แปลว่าอยู่ได้"}[setting]+"\nการปรับสภาพดาวยังเป็นแนวคิด ไม่ใช่เทคโนโลยีพร้อมใช้";break;
-                case 5:{float phase=setting*Mathf.PI*.5f;bodies[2].localPosition=new Vector3(-.33f*Mathf.Cos(phase),.33f*Mathf.Sin(phase),0);info.text=new[]{"จันทร์ดับ: ด้านสว่างหันออกจากโลก","ครึ่งดวง: เห็นด้านสว่างครึ่งหนึ่ง","เต็มดวง: เห็นด้านสว่างเกือบทั้งหมด"}[setting]+"\nข้างขึ้นข้างแรมไม่ใช่เงาโลกตามปกติ";break;}
+                case 5:{float phase=setting*Mathf.PI*.5f;bodies[2].localPosition=new Vector3(-.33f*Mathf.Cos(phase),.33f*Mathf.Sin(phase),0);Vector3 light=(bodies[0].position-bodies[2].position).normalized;bodies[2].GetComponent<Renderer>().sharedMaterial.SetVector("_LocalLightDirection",new Vector4(light.x,light.y,light.z,0));info.text=new[]{"จันทร์ดับ: ด้านสว่างหันออกจากโลก","ครึ่งดวง: เห็นด้านสว่างครึ่งหนึ่ง","เต็มดวง: เห็นด้านสว่างเกือบทั้งหมด"}[setting]+"\nข้างขึ้นข้างแรมไม่ใช่เงาโลกตามปกติ";break;}
                 case 6:{float d=new[]{2f,1f,.5f}[setting];bodies[1].localPosition=new Vector3(.22f*d,0,0);lines[0].transform.localScale=new Vector3(1+.05f/(d*d*d),1,1);info.text="ระยะสัมพัทธ์ "+d.ToString("0.0")+" | แรงไทดัล ~ "+(1/(d*d*d)).ToString("0.0")+" เท่า\nความต่างของแรงโน้มถ่วงทำให้เกิดการยืด";break;}
                 case 7:case 8:case 9:for(int j=0;j<lines.Count;j++){var l=lines[j];l.gameObject.SetActive(topic!=7||setting>0);for(int i=0;i<40;i++){float u=i/39f,ang=u*Mathf.PI*2,z=(j-3.5f)*.025f;Vector3 p=topic==7?new Vector3((.13f+j*.034f)*Mathf.Sin(ang),.29f*Mathf.Cos(ang),z):topic==8?new Vector3(.13f*Mathf.Cos(ang),.12f+.035f*Mathf.Sin(ang*3+time*(setting+1)),.13f*Mathf.Sin(ang)):new Vector3(Mathf.Repeat(u+time*.15f*(setting+1),1)-.5f,(j-3.5f)*.055f,0);l.SetPosition(i,p);}}
                     info.text=topic==7?"สนามแม่เหล็กเปลี่ยนวิถีอนุภาคมีประจุ\nเส้นสนามเป็นสัญลักษณ์":topic==8?"ออโรรา: อนุภาคกระตุ้นแก๊สในบรรยากาศ\nสีขึ้นกับชนิดแก๊สและพลังงาน":"ลมสุริยะ "+new[]{300,500,800}[setting]+" km/s (ตัวอย่าง)\nเป็นอนุภาคมีประจุ ไม่ใช่ลมอากาศ";break;

@@ -71,3 +71,6 @@ Offline ASTRA prompts, free or timed 5/10/15-minute sessions, target routing, si
 
 ### V2 rendering and EVA side missions
 Three shared globe LOD levels (96x48,48x24,24x12), approximate ocean reflection and moving gas bands. Optional gaze-based repair/sample/signal tasks near Earth/Mars/Jupiter record bonus discoveries. Workbench panel anchored during interaction. These are stylized educational tasks, not physical repair, and graphics need Quest profiling.
+
+### V2 science accuracy and awards
+Rank tiers and local badge flags, normalized two-body gravity integration using velocity Verlet for orbit lab, and exhibit-specific light direction for lunar model. Lunar phase view is a diagram of Earth-Moon-Sun geometry, not a rendered terrestrial view. No device compile verification for V2 yet.

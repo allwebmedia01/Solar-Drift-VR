@@ -13,8 +13,9 @@ namespace SolarDrift {
         public float SpeedFactor{get;private set;}=1;
         public bool Timed=>Started&&!ended&&minutes>0;
         public bool LowEnergy=>minutes>0&&!ended&&energy<8;
-        public string Summary=>"ค้นพบ "+missions.DiscoveredCount+"/9 | "+missions.Score+" XP\nสิ่งค้นพบเสริม "+bonuses.Count+" | "+Mathf.FloorToInt(elapsed/60)+" นาที "+Mathf.FloorToInt(elapsed%60)+" วินาที";
-        public string Stats=>"รอบที่บันทึก "+PlayerPrefs.GetInt("sd.sessions",0)+" | XP สะสม "+PlayerPrefs.GetInt("sd.totalxp",0);
+        public string Rank=>missions.DiscoveredCount==9?"Solar System Explorer":missions.DiscoveredCount>=6?"Senior Explorer":missions.DiscoveredCount>=3?"Astronomy Scout":"Space Cadet";
+        public string Summary=>Rank+" | "+missions.Score+" XP\nค้นพบ "+missions.DiscoveredCount+"/9 | ภารกิจเสริม "+bonuses.Count+"\n"+Mathf.FloorToInt(elapsed/60)+" นาที "+Mathf.FloorToInt(elapsed%60)+" วินาที";
+        public string Stats=>"รอบที่บันทึก "+PlayerPrefs.GetInt("sd.sessions",0)+" | XP สะสม "+PlayerPrefs.GetInt("sd.totalxp",0)+" | ดีที่สุด "+PlayerPrefs.GetInt("sd.best",0);
         public ExhibitionSuite(Transform head,MissionDirector missions,NavigationConsole nav){
             this.missions=missions;this.nav=nav;
             hud=new GameObject("ASTRA suit instrument").AddComponent<TextMesh>();hud.transform.SetParent(head,false);hud.transform.localPosition=new Vector3(0,.36f,1.5f);hud.anchor=TextAnchor.MiddleCenter;hud.alignment=TextAlignment.Center;hud.fontSize=56;hud.characterSize=.012f;hud.color=new Color(.56f,.9f,1);MissionDirector.ApplyFont(hud);hud.gameObject.SetActive(false);
@@ -30,7 +31,8 @@ namespace SolarDrift {
             if(minutes>0)remaining=Mathf.Max(0,remaining-dt);
             if(missions.DiscoveredCount!=previousCount){previousCount=missions.DiscoveredCount;string[] route=routes[minutes<=5?0:minutes==10?1:2];
                 if(minutes>0)foreach(string id in route)if(!missions.HasDiscovered(id)){nav.SetTarget(id);break;}
-                if(previousCount>0)Notify("ASTRA | ค้นพบสำเร็จ "+previousCount+"/9");
+                if(previousCount>0){Notify("ASTRA | "+Rank+" | ค้นพบ "+previousCount+"/9");
+                    if(previousCount>=3)PlayerPrefs.SetInt("sd.badge.scout",1);if(previousCount>=6)PlayerPrefs.SetInt("sd.badge.senior",1);if(previousCount==9)PlayerPrefs.SetInt("sd.badge.explorer",1);}
             }
             if(minutes>0&&remaining<=0){ended=true;return true;}return false;
         }
@@ -47,7 +49,7 @@ namespace SolarDrift {
             }hud.gameObject.SetActive(visible&&!busy);
         }
         public void Observe(string info){if(!Started||ended)return;string id=info.Split('|')[0].Trim();if(bonuses.Add(id))Notify("บันทึกการค้นพบเสริม: "+id);}
-        public void AddLab(string id){if(Started&&!ended&&bonuses.Add(id))Notify("บันทึกการทดลอง: "+id);}
+        public void AddLab(string id){if(Started&&!ended&&bonuses.Add(id)){Notify("บันทึกการทดลอง: "+id);if(bonuses.Count>=5)PlayerPrefs.SetInt("sd.badge.researcher",1);}}
         public void Capture(){try{string dir=Path.Combine(Application.persistentDataPath,"Photos");Directory.CreateDirectory(dir);ScreenCapture.CaptureScreenshot(Path.Combine(dir,DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".png"));Notify("ส่งคำสั่งบันทึกภาพแล้ว");}catch(Exception ex){Debug.LogWarning(ex.Message);}}
         public void Finish(){if(!Started||recorded)return;ended=recorded=true;PlayerPrefs.SetInt("sd.sessions",PlayerPrefs.GetInt("sd.sessions",0)+1);PlayerPrefs.SetInt("sd.totalxp",PlayerPrefs.GetInt("sd.totalxp",0)+missions.Score);PlayerPrefs.SetInt("sd.best",Mathf.Max(PlayerPrefs.GetInt("sd.best",0),missions.Score));PlayerPrefs.Save();SetVisible(false);}
     }
