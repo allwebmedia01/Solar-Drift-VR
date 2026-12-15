@@ -74,3 +74,6 @@ Three shared globe LOD levels (96x48,48x24,24x12), approximate ocean reflection 
 
 ### V2 science accuracy and awards
 Rank tiers and local badge flags, normalized two-body gravity integration using velocity Verlet for orbit lab, and exhibit-specific light direction for lunar model. Lunar phase view is a diagram of Earth-Moon-Sun geometry, not a rendered terrestrial view. No device compile verification for V2 yet.
+
+## V2.1 presentation and ASTRA
+Offline priority prompt queue (optional imported clips, caption fallback), quiz feedback, low energy/proximity/time warnings, and local operator settings for comfort, ASTRA audio and automatic reset (off/30/60 seconds). Open Navigation > Science Center > Operator settings. The phase prompts track discovery count rather than a scripted six-chapter story. No recorded VO added in this commit.

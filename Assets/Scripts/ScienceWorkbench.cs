@@ -25,13 +25,14 @@ namespace SolarDrift {
         void Show(){
             Clear();root=new GameObject("Science Workbench");root.transform.SetPositionAndRotation(anchorPosition,anchorRotation);PresentationPolish.Panel(root.transform,2.1f,1.6f);
             model=new GameObject("Science model");model.transform.SetParent(root.transform,false);model.transform.localPosition=new Vector3(0,.19f,0);
-            Label(topic<0?"SOLAR DRIFT | SCIENCE CENTER":Topics[topic],0,.68f,.024f);info=Label("",0,-.17f,.014f);time=0;
+            Label(topic==-2?"OPERATOR SETTINGS":topic<0?"SOLAR DRIFT | SCIENCE CENTER":Topics[topic],0,.68f,.024f);info=Label("",0,-.17f,.014f);time=0;
+            if(topic==-2){Button("เสียง ASTRA",-.48f,.39f);Button("รีเซ็ตอัตโนมัติ",.48f,.39f);Button("Comfort / Standard",-.48f,.16f);Button("กลับเมนู",.48f,.16f);info.text=exhibit.Settings.Description;return;}
             if(topic<0){
                 int start=menuPage*6,count=Mathf.Min(6,Topics.Length-start);
                 for(int i=0;i<count;i++)Button(Topics[start+i],i%2==0?-.48f:.48f,.43f-(i/2)*.17f);
                 Button("หน้าก่อน",-.52f,-.32f);Button("หน้าถัดไป",.52f,-.32f);
                 Button("Comfort",-.59f,-.47f);Button("Standard",0,-.47f);Button("ถ่ายภาพ*",.59f,-.47f);
-                Button("กลับสู่การบิน",0,-.65f);info.text="หน้า "+(menuPage+1)+"/3 | "+exhibit.Stats;return;
+                Button("ตั้งค่าเจ้าหน้าที่",-.48f,-.65f);Button("กลับสู่การบิน",.48f,-.65f);info.text="หน้า "+(menuPage+1)+"/3 | "+exhibit.Stats;return;
             }
             for(int i=0;i<3;i++)Button(Choices[topic][i],(i-1)*.62f,-.42f);
             Button("กลับเมนู | ทดลองอย่างน้อย 2 แบบ",0,-.62f);
@@ -76,6 +77,7 @@ namespace SolarDrift {
             if(hit!=hover){hover=hit;dwell=0;locked=false;}if(hit>=0&&!locked)dwell+=dt;
             for(int i=0;i<buttons.Count;i++)buttons[i].color=i==hit?Cyan:White;
             if(hit<0||locked||dwell<1.3f)return;locked=true;
+            if(topic==-2){if(hit==0)exhibit.Settings.ToggleVoice();else if(hit==1)exhibit.Settings.CycleReset();else if(hit==2)exhibit.SetComfort(!exhibit.Settings.Comfort);else{topic=-1;Show();return;}info.text=exhibit.Settings.Description;return;}
             if(topic>=0){if(hit==3){if((seen&(seen-1))!=0)exhibit.AddLab(Topics[topic]);topic=-1;Show();}else{setting=hit;seen|=1<<hit;BuildModel();}return;}
             int count=Mathf.Min(6,Topics.Length-menuPage*6);
             if(hit<count){topic=menuPage*6+hit;setting=1;seen=0;Show();return;}
@@ -83,6 +85,7 @@ namespace SolarDrift {
             if(command==0||command==1){menuPage=Mathf.Clamp(menuPage+(command==0?-1:1),0,2);Show();hover=hit;locked=true;}
             else if(command==2||command==3){exhibit.SetComfort(command==2);info.text=command==2?"Comfort speed enabled":"Standard speed enabled";}
             else if(command==4){Close();exhibit.Capture();}
+            else if(command==5){topic=-2;Show();}
             else Close();
         }
     }

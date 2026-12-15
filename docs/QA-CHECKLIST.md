@@ -12,3 +12,6 @@
 - Test all 15 science topics and all three choices; compare gravity, inverse square and inverse cube values; verify normalized orbital integration, lunar light orientation and redshift direction.
 - Visit Earth/Mars/Jupiter field sites, complete three gaze targets and confirm bonus record once; verify reset.
 - Check LOD transitions, stereo shader compilation, Thai text, screenshot output path, and Quest frame timing. No APK or runtime claim until tested.
+
+### V2.1
+Verify ASTRA prompt priority, cooldown, no overlapping planet narration, captions when clips are absent, and operator settings across restart. Validate headset presence before relying on auto reset. Test quiz feedback and timeout. Settings are local to the device, not a secure staff-only dashboard.

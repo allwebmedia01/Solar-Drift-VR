@@ -23,7 +23,7 @@ namespace SolarDrift {
         public bool InQuiz=>panel!=null;
         public bool IsComplete=>solved.Count==9;
         public int DiscoveredCount=>solved.Count;
-        public int Score=>score;
+        public int Score=>score;public System.Action<bool> OnAnswer;
         public void Dismiss(){if(panel!=null)Close();}
         public bool HasDiscovered(string id)=>solved.Contains(id);
         public string Fact(string id)=>lessons.TryGetValue(id,out var lesson)?lesson.fact:"";
@@ -74,11 +74,11 @@ namespace SolarDrift {
             if(hit>=0){away=0;dwell+=dt;}else{dwell=0;away=Vector3.Angle(head.forward,panel.transform.position-head.position)>35?away+dt:0;if(away>3){Close();return;}}
             for(int i=0;i<3;i++)options[i].color=i==hit?new Color(.25f,1,.85f):new Color(.8f,.95f,1);
             if(hit<0)return;
-            if(dwell<0){feedback.text="ลองอีกครั้ง";return;}
+            if(dwell<0){feedback.text="ลองอีกครั้ง | "+quiz.fact;return;}
             feedback.text="เลือกคำตอบ "+Mathf.FloorToInt(dwell/2*100)+"%";
             if(dwell<2)return;
-            if(hit==quiz.correct){solved.Add(id);score+=100;completed=true;feedback.text="ถูกต้อง!  +100 XP";options[hit].color=Color.green;}
-            else{feedback.text="ลองอีกครั้ง";dwell=-1.1f;}
+            if(hit==quiz.correct){solved.Add(id);score+=100;completed=true;feedback.text="ถูกต้อง!  +100 XP";OnAnswer?.Invoke(true);options[hit].color=Color.green;}
+            else{feedback.text="ลองอีกครั้ง | "+quiz.fact;OnAnswer?.Invoke(false);dwell=-1.1f;}
         }
         void Close(){if(lab!=null){lab.Dispose();lab=null;}Object.Destroy(panel);panel=null;scan=0;}
     }
