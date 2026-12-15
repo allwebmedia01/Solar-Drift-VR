@@ -8,3 +8,6 @@ References: https://science.nasa.gov/moon/ and https://science.nasa.gov/jupiter/
 
 ## Interactive Astronomy Lab (V0.4)
 Scan a body to open a world-anchored experiment. Select each of two observations by looking at its control for 1.3 seconds. After observing both, gaze at the quiz control. The nine demos are qualitative, illustrative visualizations, not quantitative physical simulations. The greenhouse comparison is hypothetical, the Mars channel is illustrative, the eclipse uses schematic alignment, and wind particle speeds represent a relative comparison. Flight and orbital time pause during experiments. The nine existing questions and 900 XP completion remain.
+
+## V0.5
+The opening and debrief are stationary, world-anchored panels; look at the desired action for 1.5 seconds. Restart clears mission XP and returns to the starting location. The belt, comet and solar loop are artistic scientific illustrations, not physical simulations. Glove meshes are fixed-pose approximations; no per-finger articulation yet.

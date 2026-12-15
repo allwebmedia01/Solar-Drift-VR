@@ -41,3 +41,6 @@ Bonus moons: Moon, Io, Europa and Titan with imported maps, orbital periods, syn
 
 ## V0.4 interactive astronomy lab
 Each main destination now has two gaze-controlled science observations before its quiz: solar energy, Mercury temperatures, Venus greenhouse effect, eclipse geometry, Martian water clues, Jovian storms, Saturn ring particles, Uranus axial tilt and Neptune wind. These are schematic educational visualizations. No APK built.
+
+## V0.5 cinematic exploration
+Stationary observation-bay briefing, gaze start, EVA glove-shaped procedural hardware, illustrative sparse asteroid belt, comet dust/ion tails, solar magnetic loop and final 900 XP debrief. Start again or continue exploring. Optional intro/complete clips use Audio/VO/intro and Audio/VO/complete. No APK or headset test. The phenomena are illustrative, not ephemeris data.

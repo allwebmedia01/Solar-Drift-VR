@@ -21,6 +21,8 @@ namespace SolarDrift {
         GameObject panel; AstronomyLab lab; TextMesh[] options; TextMesh prompt,feedback; Lesson quiz; string id,scanId;
         float scan,dwell,away,finish;int selected=-1; bool completed; int score;
         public bool InQuiz=>panel!=null;
+        public bool IsComplete=>solved.Count==9;
+        public void Reset(){if(panel!=null)Close();solved.Clear();score=0;scan=0;scanId=null;}
         public string Progress=>solved.Count+"/9  |  "+score+" XP";
         public MissionDirector(Transform h){head=h;}
         public static void ApplyFont(TextMesh text){
