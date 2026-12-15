@@ -23,3 +23,5 @@ Two illustrative stellar life paths; massive stars may have different outcomes d
 
 ## V0.9 exhibition
 F9 resets the session and clears all discoveries. If the XR runtime reports userPresence false for 30 active seconds, reset when worn again; unsupported sensors do not trigger reset. Device sleep can suspend timers. Finger segments follow XR Hands tracked joints, not a photorealistic skinned mesh. The solar animation is illustrative. Check panel contrast, gaze hit angles, Thai glyph shaping, recentering, tracking loss, voice overlap and stable frame rate in Unity/Quest before public use.
+
+Narration captions are timed text chunks, not precise word-aligned captions; hidden while panels are active. Missing recordings still require audio production.

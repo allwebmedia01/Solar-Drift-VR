@@ -56,3 +56,6 @@ Advanced observatory now includes a second menu with four optional exhibits: two
 
 ## V0.9 exhibit polish
 Shared 96x48 surface sphere, subtle solar texture motion, dark instrument backings, tracked finger capsules (controller fallback), operator F9 restart, and optional automatic reset after 30 seconds of explicitly reported headset absence. The reset is deferred until the headset reports presence and app focus. Unknown presence does not trigger it. Boost deceleration uses previous velocity. No APK built; all changes require Unity/device validation.
+
+### V0.9 readiness tools
+Solar Drift > 0 - Validate project (no build) checks required resources and reports missing recordings. Planet narration text is bundled; timed captions serve as a fallback if recordings are absent, and are not word-synchronized. See docs/QA-CHECKLIST.md. No paid speech service used and no APK built.
