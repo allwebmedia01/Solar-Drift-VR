@@ -32,7 +32,7 @@ namespace SolarDrift {
         void Open(){
             panel=new GameObject("Holographic navigation console");
             panel.transform.SetPositionAndRotation(head.position+head.forward*1.9f,head.rotation);
-            var p=panel.transform;
+            var p=panel.transform;PresentationPolish.Panel(p,2.05f,1.49f);
             Label(p,new Vector3(0,.64f,0),"NAVIGATION | สมุดบันทึกดาราศาสตร์",.021f);
             Label(p,new Vector3(-.40f,.50f,0),"แผนที่วงโคจรย่อส่วน",.014f);
             for(int i=0;i<entries.Count;i++){

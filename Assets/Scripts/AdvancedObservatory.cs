@@ -50,6 +50,7 @@ namespace SolarDrift {
             Clear();page=p;elapsed=0;simulationDays=0;
             heading=Label(new Vector3(0,.67f,0),"ASTRONOMY OBSERVATORY",.025f);
             info=Label(new Vector3(0,-.19f,0),"",.015f);
+            PresentationPolish.Panel(root.transform,1.95f,1.5f);
             visual=new GameObject("Science model");visual.transform.SetParent(root.transform,false);visual.transform.localPosition=new Vector3(0,.20f,0);
             if(p==0){
                 heading.text="ห้องทดลองดาราศาสตร์ขั้นสูง";

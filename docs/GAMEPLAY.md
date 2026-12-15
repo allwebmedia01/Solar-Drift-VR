@@ -20,3 +20,6 @@ Gravity experiment uses h = 2 m and t = sqrt(2h/g), surface g values 9.81, 1.62 
 
 ## V0.8 cosmic astronomy
 Two illustrative stellar life paths; massive stars may have different outcomes depending on mass and evolution. Transit graph uses a schematic 2.6% dip, approximating area ratio for uniform stellar brightness; no limb darkening. Galaxy star field is procedural, not measured star coordinates. Light travel times use representative distances and c ≈ 299,792 km/s; animated pulses share an illustrative display time, not physical travel times. Sources: https://science.nasa.gov/mission/webb/star-lifecycle/ ; https://science.nasa.gov/exoplanets/whats-a-transit/ ; https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/ .
+
+## V0.9 exhibition
+F9 resets the session and clears all discoveries. If the XR runtime reports userPresence false for 30 active seconds, reset when worn again; unsupported sensors do not trigger reset. Device sleep can suspend timers. Finger segments follow XR Hands tracked joints, not a photorealistic skinned mesh. The solar animation is illustrative. Check panel contrast, gaze hit angles, Thai glyph shaping, recentering, tracking loss, voice overlap and stable frame rate in Unity/Quest before public use.

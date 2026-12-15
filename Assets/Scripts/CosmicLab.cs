@@ -64,7 +64,7 @@ namespace SolarDrift {
         }
         void Show(int p){
             Clean();page=p;elapsed=0;
-            root=new GameObject("Beyond the Solar System");root.transform.SetParent(parent,false);
+            root=new GameObject("Beyond the Solar System");root.transform.SetParent(parent,false);PresentationPolish.Panel(root.transform,2.05f,1.58f);
             model=new GameObject("Cosmic science model");model.transform.SetParent(root.transform,false);model.transform.localPosition=new Vector3(0,.20f,0);
             string[] headings={"BEYOND THE SOLAR SYSTEM","STELLAR EVOLUTION","EXOPLANET TRANSIT","MILKY WAY","LIGHT TRAVEL TIME"};
             Text(new Vector3(0,.69f,0),headings[p],.024f);

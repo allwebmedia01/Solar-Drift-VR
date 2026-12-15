@@ -53,3 +53,6 @@ Open Navigation and gaze at the advanced observatory option. Four optional inter
 
 ## V0.8 beyond the solar system
 Advanced observatory now includes a second menu with four optional exhibits: two six-stage stellar evolution paths (including an illustrative supernova), exoplanet transit/brightness curve, a schematic barred spiral galaxy and approximate solar location, and four light travel distances. Use gaze for 1.3 seconds. No forced flight, no actual telescope hardware or ray tracing. All diagrams are educational approximations. No APK built.
+
+## V0.9 exhibit polish
+Shared 96x48 surface sphere, subtle solar texture motion, dark instrument backings, tracked finger capsules (controller fallback), operator F9 restart, and optional automatic reset after 30 seconds of explicitly reported headset absence. The reset is deferred until the headset reports presence and app focus. Unknown presence does not trigger it. Boost deceleration uses previous velocity. No APK built; all changes require Unity/device validation.

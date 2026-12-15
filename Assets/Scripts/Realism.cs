@@ -8,6 +8,7 @@ namespace SolarDrift {
             g.GetComponent<Renderer>().material=Visuals.Material(tex,new Color(.65f,.65f,.65f),true);return g.transform;
         }
         public static void Decorate(PlanetData data,Transform axis,Material surface){
+            if(data.Id=="sun")surface.SetFloat("_SolarMotion",1);
             if(data.Id=="earth"){
                 var night=Resources.Load<Texture2D>("Planets/earth_night");if(night!=null){surface.SetTexture("_NightTex",night);surface.SetFloat("_NightStrength",.85f);}
                 var cloud=Resources.Load<Texture2D>("Planets/earth_clouds");

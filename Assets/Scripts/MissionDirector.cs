@@ -53,7 +53,7 @@ namespace SolarDrift {
         }
         void Open(PlanetData p){
             id=p.Id;quiz=lessons[id];selected=-1;dwell=away=finish=0;completed=false;
-            panel=new GameObject("World anchored science challenge");panel.transform.position=head.position+head.forward*1.85f;panel.transform.rotation=head.rotation;
+            panel=new GameObject("World anchored science challenge");panel.transform.position=head.position+head.forward*1.85f;panel.transform.rotation=head.rotation;PresentationPolish.Panel(panel.transform,1.85f,1.47f);
             lab=new AstronomyLab(panel.transform,head,id); 
         }
         void BuildQuiz(){

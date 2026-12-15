@@ -39,6 +39,7 @@ namespace SolarDrift {
             Text(new Vector3(0,.24f,0),complete?"สำรวจครบ 9 จุดหมาย | 900 XP\nผ่านการทดลองและคำถามทั้ง 9 ภารกิจ":"ภารกิจสำรวจระบบสุริยะ\nจีบนิ้วหนึ่งมือหรือกด Grip เพื่อบิน\nจีบสองมือพร้อมกันเพื่อเบรก",.018f,Color.white);
             Text(new Vector3(0,-.56f,0),complete?"มองปุ่มค้าง 1.5 วินาที":"เล่นแบบนั่งหรือยืนนิ่ง | มองปุ่มค้าง 1.5 วินาที",.014f,new Color(.65f,.8f,.9f));
             action=Text(new Vector3(0,-.17f,0),complete?"เริ่มเกมใหม่":"เริ่มภารกิจ",.024f,Color.white);
+            if(complete)PresentationPolish.Panel(root.transform,1.88f,1.34f);
             if(complete)other=Text(new Vector3(0,-.36f,0),"สำรวจต่อ",.023f,Color.white);
             // Slim procedural airlock frame around the view, leaving the solar system visible.
             if(!complete){
