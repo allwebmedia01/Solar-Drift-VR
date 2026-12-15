@@ -4,7 +4,7 @@ namespace SolarDrift {
     public sealed class FlightSequence {
         readonly Transform head;
         GameObject root;
-        TextMesh action,other; TextMesh[] durations; public int SelectedMinutes{get;private set;} public string DebriefText="";
+        TextMesh action,other; TextMesh[] durations; public int SelectedMinutes{get;private set;} public string DebriefText="";public bool DebriefCompleted;
         AudioSource voice;
         int phase; // 0 = intro pending, 1 = intro, 2 = explore, 3 = debrief, 4 = explore after debrief
         int selected=-1;float dwell;
@@ -56,7 +56,7 @@ namespace SolarDrift {
                     g.GetComponent<Renderer>().material=Visuals.Material(null,new Color(.16f,.24f,.30f),true);
                 }
             }
-            voice=root.AddComponent<AudioSource>();voice.clip=Resources.Load<AudioClip>("Audio/VO/"+(complete?"complete":"intro"));voice.spatialBlend=0;voice.volume=.8f;voice.playOnAwake=false;if(voice.clip!=null)voice.Play();
+            voice=root.AddComponent<AudioSource>();voice.clip=complete&&!DebriefCompleted?null:Resources.Load<AudioClip>("Audio/VO/"+(complete?"complete":"intro"));voice.spatialBlend=0;voice.volume=.8f;voice.playOnAwake=false;if(voice.clip!=null)voice.Play();
         }
         TextMesh Text(Vector3 pos,string value,float size,Color color){
             var t=new GameObject("Briefing").AddComponent<TextMesh>();t.transform.SetParent(root.transform,false);t.transform.localPosition=pos;

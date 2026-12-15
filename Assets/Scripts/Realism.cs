@@ -9,7 +9,9 @@ namespace SolarDrift {
         }
         public static void Decorate(PlanetData data,Transform axis,Material surface){
             if(data.Id=="sun")surface.SetFloat("_SolarMotion",1);
+            if(data.Id=="jupiter"||data.Id=="saturn"||data.Id=="uranus"||data.Id=="neptune")surface.SetFloat("_GasMotion",1);
             if(data.Id=="earth"){
+                surface.SetFloat("_OceanSpecular",1);
                 var night=Resources.Load<Texture2D>("Planets/earth_night");if(night!=null){surface.SetTexture("_NightTex",night);surface.SetFloat("_NightStrength",.85f);}
                 var cloud=Resources.Load<Texture2D>("Planets/earth_clouds");
                 if(cloud!=null){var g=Shell(axis,data.Radius*1.015f,"Independent cloud layer",Color.white,false);var m=g.GetComponent<Renderer>().material;m.SetTexture("_MainTex",cloud);m.SetFloat("_Cloud",1);g.AddComponent<CloudDrift>();}

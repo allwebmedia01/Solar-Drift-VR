@@ -5,14 +5,14 @@ namespace SolarDrift {
     public sealed class ScienceWorkbench {
         readonly Transform head;readonly ExhibitionSuite exhibit;
         GameObject root,model;TextMesh info;readonly List<TextMesh> buttons=new();readonly List<Material> mats=new();readonly List<Transform> bodies=new();readonly List<LineRenderer> lines=new();
-        int topic=-1,setting=1,menuPage,hover=-1,seen;float time,dwell;bool locked;
+        Vector3 anchorPosition;Quaternion anchorRotation;int topic=-1,setting=1,menuPage,hover=-1,seen;float time,dwell;bool locked;
         static readonly string[] Topics={"แรงโน้มถ่วง","สร้างดาวเคราะห์","วงโคจร","เขตเอื้อต่อชีวิต","ปรับสภาพดาว","ข้างขึ้นข้างแรม","แรงไทดัล","สนามแม่เหล็ก","ออโรรา","ลมสุริยะ","สเปกตรัม","ดอปเพลอร์","กาแล็กซีชนกัน","จักรวาลขยายตัว","มาตราส่วนจักรวาล"};
         static readonly string[][] Choices={
             new[]{"0.5 มวลโลก","1 มวลโลก","2 มวลโลก"},new[]{"ดาวหิน","ดาวแก๊ส","ดาวน้ำแข็ง"},new[]{"0.7 v","1.0 v","1.42 v"},new[]{"0.6 AU","1 AU","1.8 AU"},new[]{"หนาว / เบาบาง","เพิ่มความดัน","เพิ่มความร้อน"},new[]{"จันทร์ดับ","ครึ่งดวง","เต็มดวง"},new[]{"ระยะ 2 เท่า","ระยะเดิม","ระยะครึ่งหนึ่ง"},new[]{"ไม่มีสนาม","สนามอ่อน","สนามแรง"},new[]{"อนุภาคน้อย","ปานกลาง","อนุภาคมาก"},new[]{"300 km/s","500 km/s","800 km/s"},new[]{"ไฮโดรเจน","โซเดียม","ต่อเนื่อง"},new[]{"เข้าหา","หยุดนิ่ง","ถอยห่าง"},new[]{"ก่อนเข้าใกล้","ผ่านใกล้กัน","รวมตัว"},new[]{"เริ่มต้น","ขยาย 1.5 เท่า","ขยาย 2 เท่า"},new[]{"โลก / ดวงอาทิตย์","ระบบสุริยะ","ทางช้างเผือก"}
         };
         public bool IsOpen=>root!=null;
         public ScienceWorkbench(Transform h,ExhibitionSuite e){head=h;exhibit=e;}
-        public void Open(){topic=-1;menuPage=0;Show();}
+        public void Open(){anchorPosition=head.position+head.forward*2.05f;anchorRotation=head.rotation;topic=-1;menuPage=0;Show();}
         public void Close(){Clear();root=null;}
         void Clear(){if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}foreach(var m in mats)UnityEngine.Object.Destroy(m);mats.Clear();buttons.Clear();bodies.Clear();lines.Clear();hover=-1;dwell=0;locked=false;}
         TextMesh Label(string s,float x,float y,float size){var t=new GameObject("Instrument label").AddComponent<TextMesh>();t.transform.SetParent(root.transform,false);t.transform.localPosition=new Vector3(x,y,0);t.text=s;t.anchor=TextAnchor.MiddleCenter;t.alignment=TextAlignment.Center;t.fontSize=64;t.characterSize=size;t.color=new Color(.78f,.94f,1);MissionDirector.ApplyFont(t);return t;}
@@ -23,7 +23,7 @@ namespace SolarDrift {
         void Orbit(float r,Color c){var l=Line(c,65);for(int i=0;i<65;i++){float a=i*Mathf.PI*2/64;l.SetPosition(i,new Vector3(r*Mathf.Cos(a),r*Mathf.Sin(a),.04f));}}
         static readonly Color Cyan=new(.2f,.85f,1), Gold=new(1,.65f,.2f), White=new(.9f,.95f,1), Red=new(1,.27f,.2f), Gray=new(.23f,.32f,.4f);
         void Show(){
-            Clear();root=new GameObject("Science Workbench");root.transform.SetPositionAndRotation(head.position+head.forward*2.05f,head.rotation);PresentationPolish.Panel(root.transform,2.1f,1.6f);
+            Clear();root=new GameObject("Science Workbench");root.transform.SetPositionAndRotation(anchorPosition,anchorRotation);PresentationPolish.Panel(root.transform,2.1f,1.6f);
             model=new GameObject("Science model");model.transform.SetParent(root.transform,false);model.transform.localPosition=new Vector3(0,.19f,0);
             Label(topic<0?"SOLAR DRIFT | SCIENCE CENTER":Topics[topic],0,.68f,.024f);info=Label("",0,-.17f,.014f);time=0;
             if(topic<0){
