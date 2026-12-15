@@ -72,7 +72,7 @@ namespace SolarDrift {
                     break;
                 case "mercury":
                     globe=Ball(Vector3.zero,.42f,mode==0?Color.white:new Color(.10f,.12f,.18f),"mercury");
-                    for(int i=0;i<7;i++)Shape(PrimitiveType.Cube,new Vector3(.35f,-.18f+i*.052f,0),new Vector3(.075f,.037f,.025f),i<(mode==0?7:1)?orange:new Color(.12f,.22f,.35f));
+                    for(int i=0;i<7;i++)Shape(PrimitiveType.Cube,new Vector3(.35f,-.18f+i*.052f,0),new Vector3(.075f,.037f,.025f),i<(mode==0 ? 7:1)?orange:new Color(.12f,.22f,.35f));
                     break;
                 case "venus":
                     globe=Ball(Vector3.zero,.34f,Color.white,"venus");
@@ -82,7 +82,7 @@ namespace SolarDrift {
                 case "earth":
                     Ball(new Vector3(-.42f,0,0),.27f,Color.white,"sun");
                     globe=Ball(new Vector3(.42f,0,0),.26f,Color.white,"earth");
-                    secondary=Ball(new Vector3(0,mode==0?.17f:0,0),.10f,Color.white,"moon");
+                    secondary=Ball(new Vector3(0,mode==0 ? .17f:0,0),.10f,Color.white,"moon");
                     for(int i=-1;i<=1;i++)Bar(new Vector3(-.26f,i*.045f,.02f),new Vector3(.28f,i*.045f,.02f),.006f,orange);
                     if(mode==1)Ball(new Vector3(.40f,0,-.12f),.065f,new Color(.04f,.04f,.06f));
                     break;
@@ -101,7 +101,7 @@ namespace SolarDrift {
                     break;
                 case "uranus":
                     globe=Ball(Vector3.zero,.40f,Color.white,"uranus");
-                    axis=Bar(new Vector3(0,-.29f,0),new Vector3(0,.29f,0),.014f,cyan);axis.localRotation=Quaternion.Euler(0,0,mode==0?0:97.77f);
+                    axis=Bar(new Vector3(0,-.29f,0),new Vector3(0,.29f,0),.014f,cyan);axis.localRotation=Quaternion.Euler(0,0,mode==0 ? 0:97.77f);
                     break;
                 case "neptune":
                     globe=Ball(Vector3.zero,.38f,Color.white,"neptune");
@@ -116,16 +116,16 @@ namespace SolarDrift {
                 float phase=i*Mathf.PI*2/Mathf.Max(1,movers.Count);
                 switch(id){
                     case "sun":
-                        float a=phase+time*(mode==0?2f:.4f);float r=mode==0?.065f:.23f+.065f*Mathf.Sin(phase*3+time);
+                        float a=phase+time*(mode==0 ? 2f:.4f);float r=mode==0 ? .065f:.23f+.065f*Mathf.Sin(phase*3+time);
                         movers[i].localPosition=new Vector3(Mathf.Cos(a)*r,Mathf.Sin(a)*r,-.20f);break;
                     case "venus":
-                        float x=Mathf.Repeat(time*.17f+i*.10f,mode==0?.65f:.24f);
+                        float x=Mathf.Repeat(time*.17f+i*.10f,mode==0 ? .65f:.24f);
                         movers[i].localPosition=new Vector3(Mathf.Cos(phase)*x,Mathf.Sin(phase)*x,-.18f);break;
                     case "jupiter":
                         float j=phase+time*1.5f;movers[i].localPosition=new Vector3(.07f+Mathf.Cos(j)*.085f,-.04f+Mathf.Sin(j)*.045f,-.23f);break;
                     case "saturn":movers[i].RotateAround(model.position,model.forward,dt*(12+i%5));break;
                     case "neptune":
-                        float a2=phase+time*(mode==0?.2f:4f);
+                        float a2=phase+time*(mode==0 ? .2f:4f);
                         movers[i].localPosition=new Vector3(Mathf.Cos(a2)*.23f,Mathf.Sin(phase*2)*.12f,Mathf.Sin(a2)*.10f-.19f);break;
                 }
             }
