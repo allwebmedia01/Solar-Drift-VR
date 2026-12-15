@@ -77,3 +77,6 @@ Rank tiers and local badge flags, normalized two-body gravity integration using 
 
 ## V2.1 presentation and ASTRA
 Offline priority prompt queue (optional imported clips, caption fallback), quiz feedback, low energy/proximity/time warnings, and local operator settings for comfort, ASTRA audio and automatic reset (off/30/60 seconds). Open Navigation > Science Center > Operator settings. The phase prompts track discovery count rather than a scripted six-chapter story. No recorded VO added in this commit.
+
+### Source preflight
+GitHub Actions runs a license-independent source asset check. `python3 tools/preflight.py` checks textures, required XR package entries and Thai narration scripts, warning on missing clips. It is not C# or shader compilation. Optional VO generation now includes ASTRA prompts and preserves existing recordings; use only with permitted speech service terms. APK workflow still requires Unity CI credentials.

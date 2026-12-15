@@ -32,7 +32,7 @@ namespace SolarDrift {
             clock+=dt;captionTime=Mathf.Max(0,captionTime-dt);
             for(int i=pending.Count-1;i>=0;i--){var p=pending[i];p.ttl-=dt;if(p.ttl<=0)pending.RemoveAt(i);else pending[i]=p;}
             if(!allowed||competing||!settings.Voice){if(source.isPlaying)source.Stop();playing="";captionTime=0;return;}
-            if(source.isPlaying||captionTime>0||pending.Count==0)return;
+            if(source.isPlaying||captionTime>0)return;playing="";if(pending.Count==0)return;
             int best=0;for(int i=1;i<pending.Count;i++)if(pending[i].priority>pending[best].priority)best=i;
             var next=pending[best];pending.RemoveAt(best);playing=next.id;last[next.id]=clock;caption=text[next.id];
             source.clip=Resources.Load<AudioClip>("Audio/VO/astra_"+next.id);captionTime=source.clip==null?4:Mathf.Max(2,source.clip.length);
