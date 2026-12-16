@@ -24,7 +24,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,10 +32,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare verified campaign models
+        run: python3 tools/prepare-campaign-assets.py
       - name: Syntax and browser smoke tests
         run: |
           set -eu
-          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js WebLive/hands.js WebLive/observatory-visuals.js WebLive/rescue-system.js WebLive/earth-defense.js WebLive/defense-rules.js; do
+          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js WebLive/hands.js WebLive/observatory-visuals.js WebLive/rescue-system.js WebLive/earth-defense.js WebLive/defense-rules.js WebLive/earth-defense-campaign.js WebLive/campaign-rules.js; do
             node --check --input-type=module < "$file"
           done
           node tools/test-web-v12.cjs
@@ -48,10 +50,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare verified campaign models
+        run: python3 tools/prepare-campaign-assets.py
       - name: Validate website
         run: |
           set -eu
-          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js hands.js hands.css hands.html observatory-visuals.js rescue-system.js earth-defense.js defense-rules.js defense-models.json; do
+          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js hands.js hands.css hands.html observatory-visuals.js rescue-system.js earth-defense.js defense-rules.js defense-models.json earth-defense-campaign.js campaign-rules.js campaign-models.json assets/campaign/interceptor.glb assets/campaign/mothership.glb earth-defense-classic.html; do
             test -s "WebLive/$file"
           done
           for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js; do
@@ -105,7 +112,7 @@ jobs:
                   raise SystemExit(f'Upload failed: {rel} (curl exit {result.returncode})')
               print(f'Uploaded {rel}', flush=True)
           base = 'https://media.allwebgroup.com/solar-drift-vr/'
-          for rel in ('index.html', 'hands.html', 'hands.js', 'hands.css', 'observatory-visuals.js', 'rescue-system.js', 'earth-defense.js', 'defense-rules.js', 'defense-models.json', 'true-scale.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
+          for rel in ('index.html', 'hands.html', 'hands.js', 'hands.css', 'observatory-visuals.js', 'rescue-system.js', 'earth-defense.js', 'defense-rules.js', 'defense-models.json', 'earth-defense-campaign.js', 'campaign-rules.js', 'campaign-models.json', 'assets/campaign/interceptor.glb', 'assets/campaign/mothership.glb', 'earth-defense-classic.html', 'true-scale.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
               expected = hashlib.sha256((root / rel).read_bytes()).digest()
               for attempt in range(3):
                   try:
