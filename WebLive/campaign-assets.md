@@ -1,0 +1,16 @@
+# Earth Defense Deluxe assets
+
+| Role | Source | Local file | License |
+|---|---|---|---|
+| Interceptor | https://tevy.dev/models/scifi-fighter | assets/campaign/interceptor.glb (v1 LOD1, 10,026 triangles) | CC0 |
+| Mothership | https://tevy.dev/models/scifi-dropship | assets/campaign/mothership.glb (v1 LOD1, 17,440 triangles) | CC0 |
+| Scout / racer / drone / carrier / satellite | https://kenney.nl/assets/space-kit | campaign-models.json | CC0 |
+| Power / shield crates | https://kenney.nl/assets/space-station-kit | campaign-models.json | CC0 |
+| Meteor, original craft and turret | Kenney Space Kit | defense-models.json | CC0 |
+| Earth, Moon and stars | Existing Solar Drift imagery and Observatory materials | assets/planets/ | See credits.html |
+
+Kenney GLB conversions from https://github.com/Hidencod/tge-assets.
+Detailed models are downloaded by tools/prepare-campaign-assets.py, checked against the publisher's pinned SHA256, and served locally; local development can use the included Kenney fallback if the preparation step has not run. No NASA logos or endorsement are used. The combat scenario and scale are fictional. The game uses arcade mechanics rather than a physical simulation.
+
+## Controls
+PC: WASD relative to the view; R/F vertical; drag to look; Shift boost; Space brake; click shoot; Q cycles unlocked weapons. Quest: left stick flies; right stick snap-turns and adjusts altitude; trigger aims/fires; grip brakes; A cycles weapons; X boosts. Pickups are magnetically attracted in range. No forced camera movement in XR.
