@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'WebLive/**'
+      - '.github/workflows/deploy-web-ftps.yml'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +33,18 @@ jobs:
           for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js; do
             node --check --input-type=module < "$file"
           done
+      - name: Complete the server's Let's Encrypt certificate chain
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ftps-ca"
+          cd "$RUNNER_TEMP/ftps-ca"
+          curl --fail --silent --show-error --proto '=https' https://letsencrypt.org/certs/gen-y/int-ye1.pem -o ye1.pem
+          curl --fail --silent --show-error --proto '=https' https://letsencrypt.org/certs/gen-y/root-ye-by-x2.pem -o ye-cross.pem
+          # Verify the missing intermediates against the existing OS trust store.
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted ye-cross.pem ye1.pem
+          cat /etc/ssl/certs/ca-certificates.crt ye-cross.pem ye1.pem > bundle.pem
+          # Require both a valid chain and the expected FTP hostname before login.
+          openssl s_client -connect ns1.allwebgroup.com:21 -starttls ftp -servername ns1.allwebgroup.com -verify_hostname ns1.allwebgroup.com -verify_return_error -CAfile bundle.pem </dev/null
       - name: Upload via explicit FTPS and verify live files
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -63,7 +76,7 @@ jobs:
           for p in files:
               rel = p.relative_to(root).as_posix()
               url = 'ftp://' + server + '/public_html/solar-drift-vr/' + urllib.parse.quote(rel, safe='/')
-              result = subprocess.run(['curl', '--ssl-reqd', '--ftp-create-dirs', '--fail', '--silent', '--show-error', '--connect-timeout', '20', '--max-time', '120', '--retry', '2', '--user', credentials, '--upload-file', str(p), url], check=False)
+              result = subprocess.run(['curl', '--ssl-reqd', '--cacert', os.path.join(os.environ['RUNNER_TEMP'], 'ftps-ca', 'bundle.pem'), '--ftp-create-dirs', '--fail', '--silent', '--show-error', '--connect-timeout', '20', '--max-time', '120', '--retry', '2', '--user', credentials, '--upload-file', str(p), url], check=False)
               if result.returncode:
                   raise SystemExit(f'Upload failed: {rel} (curl exit {result.returncode})')
               print(f'Uploaded {rel}', flush=True)
