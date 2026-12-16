@@ -7,10 +7,11 @@ namespace SolarDrift {
         readonly Transform head,wrist,guide;
         readonly TextMesh guideLabel;
         readonly MissionDirector missions;
-        GameObject panel;TextMesh detail,close,clear,advanced,workbench; bool advancedRequested,workbenchRequested;Entry target;
+        GameObject panel;TextMesh detail,close,clear,advanced,workbench,inspect; bool advancedRequested,workbenchRequested; string inspectRequest;Entry target;
         int hover=-1;float dwell;bool latched;
         public bool IsOpen=>panel!=null;
         public bool HasTarget=>target!=null;
+        public bool ConsumeInspectorRequest(out string id){id=inspectRequest;inspectRequest=null;return id!=null;}
         public bool ConsumeWorkbenchRequest(){bool r=workbenchRequested;workbenchRequested=false;return r;}
         public void SetTarget(string id){target=entries.Find(x=>x.data.Id==id);}
         public bool ConsumeAdvancedRequest(){bool result=advancedRequested;advancedRequested=false;return result;}
@@ -23,7 +24,7 @@ namespace SolarDrift {
         }
         public void Register(PlanetData data,Transform body){entries.Add(new Entry{data=data,body=body});}
         public void Toggle(){if(IsOpen)Close();else Open();}
-        public void Reset(){Close();target=null;advancedRequested=false;workbenchRequested=false;}
+        public void Reset(){Close();target=null;advancedRequested=false;workbenchRequested=false;inspectRequest=null;}
         public void SetVisible(bool visible){guide.gameObject.SetActive(visible);}
         public void Close(){if(panel!=null){panel.SetActive(false);Object.Destroy(panel);}panel=null;hover=-1;dwell=0;latched=false;foreach(var e in entries){e.row=null;e.marker=null;}}
         TextMesh Label(Transform parent,Vector3 pos,string value,float size){
@@ -47,6 +48,7 @@ namespace SolarDrift {
             clear=Label(p,new Vector3(-.30f,-.49f,0),"ล้างเป้าหมาย",.019f);
             advanced=Label(p,new Vector3(-.49f,-.63f,0),"จักรวาล",.018f);
             workbench=Label(p,new Vector3(.49f,-.63f,0),"ศูนย์ทดลอง / ตั้งค่า",.017f);
+            inspect=Label(p,new Vector3(0,-.39f,0),"สำรวจโครงสร้างดาวที่เลือก",.017f);
             Refresh();
         }
         void Refresh(){
@@ -61,20 +63,21 @@ namespace SolarDrift {
         public void Tick(float dt,bool focused){
             if(!focused||!IsOpen)return;
             int hit=-1;float best=3.2f;
-            for(int i=0;i<entries.Count+4;i++){
-                Transform t=i<entries.Count?entries[i].row.transform:i==entries.Count?close.transform:i==entries.Count+1?clear.transform:i==entries.Count+2?advanced.transform:workbench.transform;
+            for(int i=0;i<entries.Count+5;i++){
+                Transform t=i<entries.Count?entries[i].row.transform:i==entries.Count?close.transform:i==entries.Count+1?clear.transform:i==entries.Count+2?advanced.transform:i==entries.Count+3?workbench.transform:inspect.transform;
                 float angle=Vector3.Angle(head.forward,t.position-head.position);if(angle<best){best=angle;hit=i;}
             }
             if(hit!=hover){hover=hit;dwell=0;latched=false;}
             if(hit>=0&&!latched)dwell+=dt;
             foreach(var e in entries)e.row.color=new Color(.72f,.92f,1);
             if(hit>=0&&hit<entries.Count)entries[hit].row.color=Color.cyan;
-            close.color=hit==entries.Count?Color.cyan:Color.white;clear.color=hit==entries.Count+1?Color.cyan:Color.white;advanced.color=hit==entries.Count+2?Color.cyan:Color.white;workbench.color=hit==entries.Count+3?Color.cyan:Color.white;
+            close.color=hit==entries.Count?Color.cyan:Color.white;clear.color=hit==entries.Count+1?Color.cyan:Color.white;advanced.color=hit==entries.Count+2?Color.cyan:Color.white;workbench.color=hit==entries.Count+3?Color.cyan:Color.white;inspect.color=target==null?Color.gray:hit==entries.Count+4?Color.cyan:Color.white;
             if(hit<0||latched||dwell<1.3f)return;
             latched=true;
             if(hit==entries.Count){Close();return;}
             if(hit==entries.Count+2){advancedRequested=true;Close();return;}
             if(hit==entries.Count+3){workbenchRequested=true;Close();return;}
+            if(hit==entries.Count+4){if(target!=null){inspectRequest=target.data.Id;Close();}return;}
             if(hit==entries.Count+1)target=null;else target=entries[hit];
             Refresh();
         }

@@ -80,3 +80,6 @@ Offline priority prompt queue (optional imported clips, caption fallback), quiz 
 
 ### Source preflight
 GitHub Actions runs a license-independent source asset check. `python3 tools/preflight.py` checks textures, required XR package entries and Thai narration scripts, warning on missing clips. It is not C# or shader compilation. Optional VO generation now includes ASTRA prompts and preserves existing recordings; use only with permitted speech service terms. APK workflow still requires Unity CI credentials.
+
+## Nakhon Sawan exhibition adaptation
+Start directly in open space, no cockpit or mandatory start panel. Set the next session duration in Operator settings. Navigation > select destination > inspect structure opens optional native Unity four-mode planet observatory. See docs/NAKHON-SAWAN-ADAPTATION.md. All geometry is schematic, and headset validation is pending.

@@ -2,7 +2,7 @@ using UnityEngine;
 namespace SolarDrift {
     // Stationary world-space opening and debrief, no forced rotation or scripted flight.
     public sealed class FlightSequence {
-        readonly Transform head;
+        readonly Transform head;readonly OperatorSettings settings;
         GameObject root;
         TextMesh action,other; TextMesh[] durations; public int SelectedMinutes{get;private set;} public string DebriefText="";public bool DebriefCompleted;
         AudioSource voice;
@@ -10,11 +10,11 @@ namespace SolarDrift {
         int selected=-1;float dwell;
         public bool BlocksFlight=>phase==0||phase==1||phase==3;
         public string Status=>phase==3?"สรุปภารกิจ":"SOLAR DRIFT VR | เตรียมออกสำรวจ";
-        public FlightSequence(Transform head){this.head=head;}
+        public FlightSequence(Transform head,OperatorSettings settings){this.head=head;this.settings=settings;}
         public void Reset(){Close();phase=0;}
         public int Tick(float dt,bool focused,bool complete){
             if(!focused)return 0;
-            if(phase==0){Open(false);phase=1;}
+            if(phase==0){SelectedMinutes=settings.SessionMinutes;phase=2;return 1;}
             else if(phase==2&&complete){Open(true);phase=3;}
             if(phase!=1&&phase!=3)return 0;
             if(phase==1){int pick=-1;float angle=5;for(int i=0;i<durations.Length;i++){float a0=Vector3.Angle(head.forward,durations[i].transform.position-head.position);if(a0<angle){pick=i;angle=a0;}}
@@ -46,16 +46,7 @@ namespace SolarDrift {
             else {durations=new TextMesh[4];string[] labels={"อิสระ","5 นาที","10 นาที","15 นาที"};for(int i=0;i<4;i++)durations[i]=Text(new Vector3((i%2==0?-.37f:.37f),-.10f-(i/2)*.19f,0),labels[i],.024f,Color.white);}
             if(complete)PresentationPolish.Panel(root.transform,1.88f,1.34f);
             if(complete)other=Text(new Vector3(0,-.36f,0),"สำรวจต่อ",.023f,Color.white);
-            // Slim procedural airlock frame around the view, leaving the solar system visible.
-            if(!complete){
-                for(int i=0;i<12;i++){
-                    float a=i*Mathf.PI*2/12,b=(i+1)*Mathf.PI*2/12;
-                    Vector3 p=new(Mathf.Cos(a)*1.18f,Mathf.Sin(a)*.86f,0.28f),q=new(Mathf.Cos(b)*1.18f,Mathf.Sin(b)*.86f,.28f);
-                    var g=GameObject.CreatePrimitive(PrimitiveType.Cube);Object.Destroy(g.GetComponent<Collider>());g.transform.SetParent(root.transform,false);
-                    g.transform.localPosition=(p+q)*.5f;g.transform.localRotation=Quaternion.FromToRotation(Vector3.up,q-p);g.transform.localScale=new Vector3(.10f,(q-p).magnitude,.13f);
-                    g.GetComponent<Renderer>().material=Visuals.Material(null,new Color(.16f,.24f,.30f),true);
-                }
-            }
+            // Legacy opening frame removed: the first view is unobstructed space.
             voice=root.AddComponent<AudioSource>();voice.clip=complete&&!DebriefCompleted?null:Resources.Load<AudioClip>("Audio/VO/"+(complete?"complete":"intro"));voice.spatialBlend=0;voice.volume=.8f;voice.playOnAwake=false;if(voice.clip!=null)voice.Play();
         }
         TextMesh Text(Vector3 pos,string value,float size,Color color){

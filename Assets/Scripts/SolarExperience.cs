@@ -15,7 +15,7 @@ namespace SolarDrift {
         readonly DriftInput.Hand[] hands=new DriftInput.Hand[2];
         readonly Transform[] thrusters=new Transform[2];
         readonly Renderer[] thrustRenderers=new Renderer[2];
-        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; SatelliteSystem satellites; SpaceScenery scenery; FlightSequence sequence; NavigationConsole navigation; SpaceMusic music; AdvancedObservatory observatory; ExhibitionSuite exhibit; ScienceWorkbench workbench; FieldMissions field; Camera viewCamera; bool menuHeld; float menuDwell; readonly ThrusterFx[] fx=new ThrusterFx[2]; readonly EvaGlove[] gloves=new EvaGlove[2]; float absentTime; NarrationCaptions captions; bool pendingReset; bool presenceKnown,wearing=true;
+        Transform rig, head, stars; TextMesh hud; ScaleGallery gallery; bool toggleHeld; MissionDirector missions; SatelliteSystem satellites; SpaceScenery scenery; FlightSequence sequence; PlanetInspector inspector; float openingHint; NavigationConsole navigation; SpaceMusic music; AdvancedObservatory observatory; ExhibitionSuite exhibit; ScienceWorkbench workbench; FieldMissions field; Camera viewCamera; bool menuHeld; float menuDwell; readonly ThrusterFx[] fx=new ThrusterFx[2]; readonly EvaGlove[] gloves=new EvaGlove[2]; float absentTime; NarrationCaptions captions; bool pendingReset; bool presenceKnown,wearing=true;
         AudioSource suit; Body current; Vector3 velocity; double days;
         bool desktop, paused, narrationStarted, hadFocus=true;
         float yaw,pitch;
@@ -53,8 +53,8 @@ namespace SolarDrift {
             hud=new GameObject("Wrist guidance / status").AddComponent<TextMesh>();
             hud.transform.SetParent(head,false); hud.transform.localPosition=new Vector3(0,-.33f,1.15f);
             hud.anchor=TextAnchor.MiddleCenter; hud.alignment=TextAlignment.Center; hud.characterSize=.025f; hud.fontSize=48; hud.color=new Color(.68f,.9f,1);
-            MissionDirector.ApplyFont(hud); missions=new MissionDirector(head); scenery=new SpaceScenery(); sequence=new FlightSequence(head); navigation=new NavigationConsole(head,thrusters[0],missions); music=new SpaceMusic(head);observatory=new AdvancedObservatory(head);captions=new NarrationCaptions(head);exhibit=new ExhibitionSuite(head,missions,navigation);workbench=new ScienceWorkbench(head,exhibit);missions.OnAnswer=exhibit.QuizFeedback;field=new FieldMissions(head,exhibit);foreach(var b in bodies)field.Attach(b.data.Id,b.root,b.data.Radius);
-            foreach(var b in bodies)navigation.Register(b.data,b.root);
+            MissionDirector.ApplyFont(hud); missions=new MissionDirector(head); scenery=new SpaceScenery(); sequence=new FlightSequence(head,new OperatorSettings()); navigation=new NavigationConsole(head,thrusters[0],missions); music=new SpaceMusic(head);observatory=new AdvancedObservatory(head);captions=new NarrationCaptions(head);exhibit=new ExhibitionSuite(head,missions,navigation);workbench=new ScienceWorkbench(head,exhibit);missions.OnAnswer=exhibit.QuizFeedback;field=new FieldMissions(head,exhibit);foreach(var b in bodies)field.Attach(b.data.Id,b.root,b.data.Radius);
+            foreach(var b in bodies)navigation.Register(b.data,b.root);inspector=new PlanetInspector(head);
             Application.onBeforeRender+=UpdateHead;
         }
         void OnDestroy() { Application.onBeforeRender-=UpdateHead; }
@@ -99,7 +99,7 @@ namespace SolarDrift {
             if(Keyboard.current!=null&&Keyboard.current.f9Key.wasPressedThisFrame)ResetSession();
             if(presenceKnown&&!wearing){exhibit.StopVoice();exhibit.SetVisible(false);captions.Hide();velocity=Vector3.zero;foreach(var t in thrusters)t.gameObject.SetActive(false);foreach(var b in bodies){b.voice.Stop();b.ambience.volume=0;}current=null;narrationStarted=false;return;}
             bool toggle=desktop ? (Keyboard.current!=null && Keyboard.current.tabKey.isPressed) : ScaleGallery.TogglePressed();
-            if(toggle&&!toggleHeld && !missions.InQuiz && !sequence.BlocksFlight && !observatory.IsOpen && !workbench.IsOpen && !exhibit.Timed){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;satellites.SetVisible(!gallery.Active);scenery.SetVisible(!gallery.Active);foreach(var b in bodies){if(!gallery.Active){b.ambience.volume=0;b.ambience.Play();}}}
+            if(toggle&&!toggleHeld && !missions.InQuiz && !sequence.BlocksFlight && !observatory.IsOpen && !workbench.IsOpen && !inspector.IsOpen && !exhibit.Timed){gallery.Toggle(rig,head);velocity=Vector3.zero;foreach(var b in bodies){b.root.gameObject.SetActive(!gallery.Active);if(gallery.Active)b.voice.Stop();}current=null;narrationStarted=false;satellites.SetVisible(!gallery.Active);scenery.SetVisible(!gallery.Active);foreach(var b in bodies){if(!gallery.Active){b.ambience.volume=0;b.ambience.Play();}}}
             toggleHeld=toggle;
             if(gallery.Active){exhibit.StopVoice();field.SetVisible(false);exhibit.SetVisible(false);captions.Hide();navigation.Close();navigation.SetVisible(false);music.Tick(dt,false,0,false);stars.position=head.position;hud.text="TRUE RELATIVE DIAMETERS\nTab / B to return";foreach(var t in thrusters)t.gameObject.SetActive(false);return;}
             Vector3 force=Vector3.zero; bool brake=false, boost=false, menu=false;
@@ -136,21 +136,23 @@ namespace SolarDrift {
             }
             if(menu && !desktop)menuDwell+=dt;else if(!menu)menuDwell=0;
             bool menuReady=menu&&(desktop||menuDwell>=.65f);
-            if(menuReady&&!menuHeld&&!missions.InQuiz&&!sequence.BlocksFlight&&hadFocus&&!paused){if(workbench.IsOpen)workbench.Close();else if(observatory.IsOpen)observatory.Close();else navigation.Toggle();velocity=Vector3.zero;}
+            if(menuReady&&!menuHeld&&!missions.InQuiz&&!sequence.BlocksFlight&&hadFocus&&!paused){if(inspector.IsOpen)inspector.Close();else if(workbench.IsOpen)workbench.Close();else if(observatory.IsOpen)observatory.Close();else navigation.Toggle();velocity=Vector3.zero;}
             menuHeld=menuReady;
             if(missions.InQuiz||sequence.BlocksFlight)navigation.Close();
             if(navigation.IsOpen){navigation.Tick(dt,hadFocus&&!paused);brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             if(navigation.ConsumeAdvancedRequest()&&!sequence.BlocksFlight&&!missions.InQuiz)observatory.Open();
             if(observatory.IsOpen){observatory.Tick(dt,hadFocus&&!paused);brake=true;force=Vector3.zero;velocity=Vector3.zero;}
+            if(navigation.ConsumeInspectorRequest(out string inspectId)&&!sequence.BlocksFlight&&!missions.InQuiz){inspector.Open(inspectId);}
+            if(inspector.IsOpen){inspector.Tick(dt,hadFocus&&!paused);brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             if(navigation.ConsumeWorkbenchRequest()&&!sequence.BlocksFlight&&!missions.InQuiz)workbench.Open();
             if(workbench.IsOpen){workbench.Tick(dt,hadFocus&&!paused);brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             bool ended=exhibit.Tick(Mathf.Min(Time.unscaledDeltaTime,1f),hadFocus&&!paused&&!sequence.BlocksFlight);
-            if(ended){missions.Dismiss();navigation.Close();observatory.Close();workbench.Close();}
+            if(ended){missions.Dismiss();navigation.Close();observatory.Close();workbench.Close();inspector.Close();}
             bool complete=ended||(missions.IsComplete&&!missions.InQuiz);
             if(complete){exhibit.Finish();sequence.DebriefText=exhibit.Summary;sequence.DebriefCompleted=missions.IsComplete;}
             bool wasBlocked=sequence.BlocksFlight;
             int sequenceAction=sequence.Tick(dt,hadFocus&&!paused,complete);
-            if(sequenceAction==1&&wasBlocked&&!complete&&!exhibit.Started)exhibit.Begin(sequence.SelectedMinutes);
+            if(sequenceAction==1&&wasBlocked&&!complete&&!exhibit.Started){exhibit.Begin(sequence.SelectedMinutes);openingHint=8;}
             if(sequenceAction==2)ResetSession();
             if(sequence.BlocksFlight || sequenceAction!=0){brake=true;force=Vector3.zero;velocity=Vector3.zero;}
             if(missions.InQuiz){brake=true;force=Vector3.zero;velocity=Vector3.zero;}
@@ -164,7 +166,7 @@ namespace SolarDrift {
             else if(force.sqrMagnitude>.01f){float previousSpeed=velocity.magnitude;velocity+=force.normalized*Accel*dt;velocity=Vector3.ClampMagnitude(velocity,Mathf.Max(speedLimit,previousSpeed-5*dt));}
             else velocity=Vector3.MoveTowards(velocity,Vector3.zero,.45f*dt);
             // Slow orbital motion with actual relative periods. A model, not a live ephemeris.
-            if(!missions.InQuiz && !navigation.IsOpen && !observatory.IsOpen && !workbench.IsOpen && !sequence.BlocksFlight && hadFocus && !paused)days+=dt*.06;
+            if(!missions.InQuiz && !navigation.IsOpen && !observatory.IsOpen && !workbench.IsOpen && !inspector.IsOpen && !sequence.BlocksFlight && hadFocus && !paused)days+=dt*.06;
             scenery.Tick(days,dt,head,hadFocus&&!paused&&!sequence.BlocksFlight&&!missions.InQuiz);
             foreach(var b in bodies) {
                 b.root.position=PlanetCatalog.Position(b.data,days);
@@ -185,20 +187,24 @@ namespace SolarDrift {
             if(next.magnitude>110) { next=next.normalized*110; velocity=Vector3.zero; }
             rig.position=next;
             stars.position=head.position;
-            navigation.SetVisible(!sequence.BlocksFlight&&!missions.InQuiz&&!observatory.IsOpen&&!workbench.IsOpen);
-            exhibit.SetVisible(!sequence.BlocksFlight&&!missions.InQuiz&&!observatory.IsOpen&&!navigation.IsOpen&&!workbench.IsOpen);
+            navigation.SetVisible(!sequence.BlocksFlight&&!missions.InQuiz&&!observatory.IsOpen&&!workbench.IsOpen&&!inspector.IsOpen);
+            exhibit.SetVisible(!sequence.BlocksFlight&&!missions.InQuiz&&!observatory.IsOpen&&!navigation.IsOpen&&!workbench.IsOpen&&!inspector.IsOpen);
             field.SetVisible(!sequence.BlocksFlight);
             if(sequence.BlocksFlight){exhibit.StopVoice();captions.Hide();music.Tick(dt,false,0,true);hud.text=sequence.Status;foreach(var b in bodies){b.ambience.volume=Mathf.MoveTowards(b.ambience.volume,0,dt);b.voice.volume=Mathf.MoveTowards(b.voice.volume,0,dt);if(b.voice.volume<=.001f)b.voice.Stop();}current=null;narrationStarted=false;return;}
             UpdateAudio(dt);
+            if(inspector.IsOpen){hud.text="สำรวจโครงสร้างดาว | แบบจำลอง";return;}
             if(workbench.IsOpen){hud.text="ศูนย์ทดลองวิทยาศาสตร์";return;}
             if(observatory.IsOpen){hud.text="ห้องทดลองดาราศาสตร์ขั้นสูง";return;}
             if(navigation.IsOpen){hud.text="แผนที่และสมุดบันทึก | "+missions.Progress;return;}
             if(!missions.InQuiz&&hadFocus&&!paused&&field.Tick(dt,velocity.magnitude,out string fieldInfo)){hud.text=fieldInfo+"\n"+missions.Progress;return;}
             if(!missions.InQuiz&&scenery.TryInspect(head,out string eventInfo)){hud.text=eventInfo+"\n"+missions.Progress;exhibit.Observe(eventInfo);}
+            openingHint=Mathf.Max(0,openingHint-dt);
+            if(openingHint>0&&!missions.InQuiz){hud.text="สำรวจระบบสุริยะอย่างอิสระ\nจีบนิ้วเพื่อบิน | จีบสองมือเพื่อเบรก | M / นิ้วก้อยซ้าย: เมนู";}
+            else if(!missions.InQuiz&&clearance>13&&!navigation.HasTarget){hud.text="";}
         }
         void ResetSession(){
             if(gallery.Active){gallery.Toggle(rig,head);foreach(var b in bodies){b.root.gameObject.SetActive(true);b.ambience.Play();}satellites.SetVisible(true);scenery.SetVisible(true);}
-            exhibit.Finish();exhibit.Reset();field.Reset();workbench.Close();captions.Reset();missions.Reset();navigation.Reset();observatory.Close();sequence.Reset();days=0;velocity=Vector3.zero;rig.position=new Vector3(0,4,-25);menuDwell=0;menuHeld=false;
+            exhibit.Finish();exhibit.Reset();field.Reset();inspector.Close();workbench.Close();captions.Reset();missions.Reset();navigation.Reset();observatory.Close();sequence.Reset();days=0;velocity=Vector3.zero;rig.position=new Vector3(0,4,-25);menuDwell=0;menuHeld=false;
             foreach(var b in bodies){b.voice.Stop();b.ambience.volume=0;b.visited=false;b.root.position=PlanetCatalog.Position(b.data,0);}current=null;narrationStarted=false;satellites.Tick(0);
         }
         void UpdateAudio(float dt) {
@@ -222,15 +228,15 @@ namespace SolarDrift {
                 if(current.voice.clip!=null) {exhibit.StopVoice();current.voice.Play(); narrationStarted=true;}
             }
             bool speaking=current!=null && current.voice.isPlaying;
-            exhibit.VoiceTick(dt,hadFocus&&!paused&&!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen,speaking);
-            captions.Tick(current==null?null:current.data.Id,speaking,current==null?false:current.voice.clip!=null,dt,hadFocus&&!paused&&!missions.InQuiz&&!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen);
-            music.Tick(dt,best<9,nearest==null?0:nearest.data.Au,speaking||exhibit.AstraSpeaking||missions.InQuiz||navigation.IsOpen||observatory.IsOpen||workbench.IsOpen);
+            exhibit.VoiceTick(dt,hadFocus&&!paused&&!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen&&!inspector.IsOpen,speaking);
+            captions.Tick(current==null?null:current.data.Id,speaking,current==null?false:current.voice.clip!=null,dt,hadFocus&&!paused&&!missions.InQuiz&&!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen&&!inspector.IsOpen);
+            music.Tick(dt,best<9,nearest==null?0:nearest.data.Au,speaking||exhibit.AstraSpeaking||missions.InQuiz||navigation.IsOpen||observatory.IsOpen||workbench.IsOpen||inspector.IsOpen);
             navigation.UpdateGuide(dt);
             suit.volume=Mathf.MoveTowards(suit.volume,(speaking||exhibit.AstraSpeaking) ? .025f : .075f,dt*.1f);
             int visited=0; foreach(var b in bodies) if(b.visited) visited++;
             if(nearest!=null) {
-                exhibit.Guide(nearest.data,best,velocity.magnitude,dt,speaking||missions.InQuiz||navigation.IsOpen||observatory.IsOpen||workbench.IsOpen);
-                if(!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen)hud.text=missions.Tick(nearest.data,nearest.root.position,best,velocity.magnitude,dt,desktop,hadFocus&&!paused);
+                exhibit.Guide(nearest.data,best,velocity.magnitude,dt,speaking||missions.InQuiz||navigation.IsOpen||observatory.IsOpen||workbench.IsOpen||inspector.IsOpen);
+                if(!navigation.IsOpen&&!observatory.IsOpen&&!workbench.IsOpen&&!inspector.IsOpen)hud.text=missions.Tick(nearest.data,nearest.root.position,best,velocity.magnitude,dt,desktop,hadFocus&&!paused);
                 if(!missions.InQuiz&&!navigation.IsOpen && best>=9 && navigation.HasTarget)hud.text=navigation.Guidance+"\n"+missions.Progress;
                 if(!missions.InQuiz&&hadFocus&&!paused&&satellites.TryInspect(head,out string moonInfo))hud.text=moonInfo+"\n"+missions.Progress;
             }

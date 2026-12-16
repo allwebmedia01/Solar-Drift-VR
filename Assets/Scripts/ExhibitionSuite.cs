@@ -56,7 +56,7 @@ namespace SolarDrift {
             if(guideTime>=.4f){guideTime=0;hint=distance<4.5f?(speed>.7f?"เบรกเพื่อสแกน "+p.Thai:"มอง "+p.Thai+" ค้าง 3 วินาที"):distance<9?"กำลังเข้าใกล้ "+p.Thai:"เปิดแผนที่เพื่อเลือกดาวเป้าหมาย";
                 string clock=minutes==0?"สำรวจอิสระ":Mathf.CeilToInt(remaining/60)+" นาที | O2 จำลอง "+(remaining/(minutes*60)*100).ToString("0")+"% | พลังงาน "+energy.ToString("0")+"%";
                 hud.text="ASTRA | "+clock+"\n"+(noticeTime>0?notice:hint);if(astra.HasCaption)hud.text="ASTRA | "+clock+"\n"+astra.Caption;
-            }hud.gameObject.SetActive(visible&&!busy);
+            }hud.gameObject.SetActive(visible&&!busy&&(noticeTime>0||astra.HasCaption||distance<9||Timed));
         }
         public void Observe(string info){if(!Started||ended)return;string id=info.Split('|')[0].Trim();if(bonuses.Add(id))Notify("บันทึกการค้นพบเสริม: "+id);}
         public void AddLab(string id){if(Started&&!ended&&bonuses.Add(id)){Notify("บันทึกการทดลอง: "+id);if(bonuses.Count>=5)PlayerPrefs.SetInt("sd.badge.researcher",1);}}
