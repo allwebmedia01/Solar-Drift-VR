@@ -90,7 +90,7 @@ let last=performance.now(),lastMap=0,lastUI=0;
 renderer.setAnimationLoop(now=>{const wall=Math.max(0,(now-last)/1000),dt=Math.min(.08,wall);last=now;elapsed+=dt;
 for(let i=0;i<bodies.length;i++){angles[i]=advance(i,angles[i],dt,1,false);const b=bodies[i];b.root.position.copy(orbitPos(i,angles[i]));b.mesh.rotation.y=elapsed*TAU/(24*Math.pow(data[i][5],.55));}moonOrbit.position.copy(bodies[3].root.position);
 const t=currentTarget();if(t>=0){halo.position.copy(bodies[t].root.position);halo.scale.setScalar(Math.max(1,visualRadius(t)/.16));halo.visible=true}else halo.visible=false;
-if(round?.state==='play'&&!document.hidden){round.remaining=Math.max(0,round.remaining-wall);if(round.remaining<=0){round.state='timeout';disposeInspection();flash('หมดเวลา');tone(false)}}
+if(round?.state==='play'&&(!document.hidden||activeXR)){round.remaining=Math.max(0,round.remaining-wall);if(round.remaining<=0){round.state='timeout';disposeInspection();flash('หมดเวลา');tone(false)}}
 if(activeXR){for(const i of controllerInputs){for(const [name,mesh] of i.joints){const j=i.tracked.joints?.[name];mesh.visible=!!(i.source?.hand&&j?.visible);if(mesh.visible){mesh.position.copy(j.position);mesh.scale.setScalar(Math.max(.006,j.jointRadius||.008))}}const b=!!i.source?.gamepad?.buttons[5]?.pressed;if(b&&!i.lastB)toggleMenu();i.lastB=b}updateHolds();placeXR();if(menuOpen)drawPanel();drawHUD()}
 if(inspect){holder.position.lerp(inspectDestination,1-Math.exp(-dt*9));if(!pcDrag&&!activeHolds.size)inspect.mesh.rotation.y+=dt*.1}
 if(sample.visible){crystal.rotation.y+=dt*1.8;sampleRing.rotation.z+=dt*.7}
