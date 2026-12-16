@@ -1,0 +1,86 @@
+name: Deploy Solar Drift VR (FTPS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'WebLive/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solar-drift-vr-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate website
+        run: |
+          set -eu
+          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js; do
+            test -s "WebLive/$file"
+          done
+          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js; do
+            node --check --input-type=module < "$file"
+          done
+      - name: Upload via explicit FTPS and verify live files
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, subprocess, urllib.parse, urllib.request, time
+
+          for name in ('FTP_SERVER', 'FTP_USERNAME', 'FTP_PASSWORD'):
+              if not os.environ.get(name):
+                  raise SystemExit(f'Missing repository secret: {name}')
+          server = os.environ['FTP_SERVER']
+          if server != 'ns1.allwebgroup.com':
+              raise SystemExit('Unexpected FTP server. Review deployment destination.')
+          root = pathlib.Path('WebLive')
+          files = [p for p in root.rglob('*') if p.is_file()]
+          allowed = {'.html', '.css', '.js', '.json', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.mp3', '.ogg', '.wav', '.ttf', '.woff', '.woff2', '.glb', '.gltf', '.bin', '.wasm', '.txt', '.md', '.ico', '.map'}
+          for p in files:
+              if p.is_symlink() or any(part.startswith('.') for part in p.relative_to(root).parts):
+                  raise SystemExit(f'Unexpected hidden file or symlink: {p}')
+              if p.suffix.lower() not in allowed and p.name.upper() != 'LICENSE':
+                  raise SystemExit(f'Unexpected file type: {p}')
+          if not files:
+              raise SystemExit('WebLive is empty')
+          # Publish entry point last, and never delete files on the server.
+          files.sort(key=lambda p: (p.relative_to(root).as_posix() == 'index.html', p.as_posix()))
+          credentials = os.environ['FTP_USERNAME'] + ':' + os.environ['FTP_PASSWORD']
+          for p in files:
+              rel = p.relative_to(root).as_posix()
+              url = 'ftp://' + server + '/public_html/solar-drift-vr/' + urllib.parse.quote(rel, safe='/')
+              result = subprocess.run(['curl', '--ssl-reqd', '--ftp-create-dirs', '--fail', '--silent', '--show-error', '--connect-timeout', '20', '--max-time', '120', '--retry', '2', '--user', credentials, '--upload-file', str(p), url], check=False)
+              if result.returncode:
+                  raise SystemExit(f'Upload failed: {rel} (curl exit {result.returncode})')
+              print(f'Uploaded {rel}', flush=True)
+          base = 'https://media.allwebgroup.com/solar-drift-vr/'
+          for rel in ('index.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
+              expected = hashlib.sha256((root / rel).read_bytes()).digest()
+              for attempt in range(3):
+                  try:
+                      url = base + rel + '?deploy=' + os.environ['GITHUB_SHA'] + '-' + str(attempt)
+                      with urllib.request.urlopen(url, timeout=30) as response:
+                          actual = hashlib.sha256(response.read()).digest()
+                      if actual == expected:
+                          print(f'HTTPS SHA-256 verified: {rel}', flush=True)
+                          break
+                  except Exception:
+                      pass
+                  time.sleep(3)
+              else:
+                  raise SystemExit(f'Live verification failed: {rel}')
+          PY
