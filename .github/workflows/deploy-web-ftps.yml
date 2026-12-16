@@ -6,6 +6,12 @@ on:
     paths:
       - 'WebLive/**'
       - '.github/workflows/deploy-web-ftps.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'WebLive/**'
+      - 'tools/test-web-v12.cjs'
+      - '.github/workflows/deploy-web-ftps.yml'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +22,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and browser smoke tests
+        run: |
+          set -eu
+          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js WebLive/hands.js; do
+            node --check --input-type=module < "$file"
+          done
+          node tools/test-web-v12.cjs
   deploy:
+    needs: validate
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -27,7 +51,7 @@ jobs:
       - name: Validate website
         run: |
           set -eu
-          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js; do
+          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js hands.js hands.css; do
             test -s "WebLive/$file"
           done
           for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js; do
@@ -81,7 +105,7 @@ jobs:
                   raise SystemExit(f'Upload failed: {rel} (curl exit {result.returncode})')
               print(f'Uploaded {rel}', flush=True)
           base = 'https://media.allwebgroup.com/solar-drift-vr/'
-          for rel in ('index.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
+          for rel in ('index.html', 'hands.js', 'hands.css', 'true-scale.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
               expected = hashlib.sha256((root / rel).read_bytes()).digest()
               for attempt in range(3):
                   try:
