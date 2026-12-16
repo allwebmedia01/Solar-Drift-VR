@@ -31,7 +31,7 @@ const profiles=[
 [[.22,.79,1],['บริเวณแกน','ของไหลหนาแน่น','บรรยากาศ']],
 [[.25,.82,1],['บริเวณแกน','ของไหลหนาแน่น','บรรยากาศ']]];
 const colors=[0xffd172,0xf29548,0xb75e39,0x7c9eaa];
-export function interior(i,r,texture){const [raw,names]=profiles[i],radii=raw.map((v,j)=>j===raw.length-2?Math.min(v,.95):v);const group=new THREE.Group();for(let j=0;j<radii.length;j++){const outer=r*radii[j],inner=j?r*radii[j-1]:0,mat=new THREE.MeshStandardMaterial({color:colors[Math.round(j*3/(radii.length-1))],roughness:.9,side:THREE.DoubleSide});const disk=new THREE.Mesh(j?new THREE.RingGeometry(inner,outer,64):new THREE.CircleGeometry(outer,64),mat);disk.position.z=.0008;group.add(disk)}
+export function interior(i,r,texture){const [raw,names]=profiles[i],radii=raw.map((v,j)=>j===raw.length-2?Math.min(v,.95):v);const group=new THREE.Group();for(let j=0;j<radii.length;j++){const outer=r*radii[j],inner=j?r*radii[j-1]:0,mat=new THREE.MeshStandardMaterial({color:colors[Math.round(j*3/(radii.length-1))],roughness:.9,side:THREE.DoubleSide});const disk=new THREE.Mesh(j?new THREE.RingGeometry(inner,outer,64):new THREE.CircleGeometry(outer,64),mat);disk.position.z=.0008;disk.userData.layerIndex=j;group.add(disk)}
  const shellMat=new THREE.MeshStandardMaterial({map:texture,roughness:1,side:THREE.DoubleSide});const rear=new THREE.Mesh(new THREE.SphereGeometry(r,48,32,0,Math.PI),shellMat);rear.rotation.y=Math.PI;group.add(rear);group.userData.names=names;return group}
 export function interiorNames(i){return profiles[i][1].join(' · ')}
 
