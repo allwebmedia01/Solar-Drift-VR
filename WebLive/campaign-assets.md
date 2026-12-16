@@ -14,3 +14,6 @@ Detailed models are downloaded by tools/prepare-campaign-assets.py, checked agai
 
 ## Controls
 PC: WASD relative to the view; R/F vertical; drag to look; Shift boost; Space brake; click shoot; Q cycles unlocked weapons. Quest: left stick flies; right stick snap-turns and adjusts altitude; trigger aims/fires; grip brakes; A cycles weapons; X boosts. Pickups are magnetically attracted in range. No forced camera movement in XR.
+
+## V25 cockpit
+Three additional Kenney Space Station Kit CC0 GLB models (`computer-wide`, `structure-panel`, `computer-system`) are locally embedded in `cockpit-models.json`, converted through the same asset library. Cockpit frame, lighting, dashboard and thrust effects are original procedural geometry. Sentinel (balanced), Spectre (28% faster normal flight), Guardian (additional hit damage) are selectable without changing the campaign stages.
