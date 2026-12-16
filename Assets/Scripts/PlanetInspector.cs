@@ -18,11 +18,14 @@ namespace SolarDrift {
             {"neptune",new("ดาวเนปจูน","ดาวยักษ์น้ำแข็ง","ไฮโดรเจน ฮีเลียม และมีเทน",new[]{"บริเวณแก่น","ชั้นของไหลหนาแน่น","ชั้นบรรยากาศ"},new[]{"คาดว่ามีหินและวัสดุหนัก","น้ำ แอมโมเนีย และมีเทนในสภาวะความดันสูง","ไฮโดรเจน ฮีเลียม มีเทน"})},
             {"moon",new("ดวงจันทร์","บริวารของโลก","เอกโซสเฟียร์เบาบาง",new[]{"แก่น","แมนเทิล","เปลือก"},new[]{"แก่นโลหะขนาดเล็ก","ชั้นหินซิลิเกต","ชั้นหินแข็งด้านนอก"})}
         };
-        readonly Transform head;GameObject root,model;readonly List<Material> mats=new();readonly List<Mesh> meshes=new();readonly List<TextMesh> buttons=new();readonly List<Transform> parts=new();readonly List<TextMesh> labels=new();readonly List<LineRenderer> leaders=new();TextMesh info;Spec spec;string id;int mode,selected=-1,hover=-1;float dwell;bool latched,spread,names=true;Vector3 anchor;Quaternion rotation;
+        readonly Transform head;readonly AudioSource voice;GameObject root,model;readonly List<Material> mats=new();readonly List<Mesh> meshes=new();readonly List<TextMesh> buttons=new();readonly List<Transform> parts=new();readonly List<TextMesh> labels=new();readonly List<LineRenderer> leaders=new();TextMesh info;Spec spec;string id;int mode,selected=-1,hover=-1;float dwell;bool latched,spread,names=true;Vector3 anchor;Quaternion rotation;
         public bool IsOpen=>root!=null;
-        public PlanetInspector(Transform head){this.head=head;}
+        public PlanetInspector(Transform head){this.head=head;voice=head.gameObject.AddComponent<AudioSource>();voice.spatialBlend=0;voice.playOnAwake=false;voice.volume=.82f;}
+        public bool IsSpeaking=>voice.isPlaying;
+        public void StopVoice(){voice.Stop();}
+        public void Replay(){voice.Stop();voice.clip=Resources.Load<AudioClip>("Audio/VO/"+id);if(voice.clip!=null)voice.Play();}
         public void Open(string key){Close();if(!Data.TryGetValue(key,out spec))return;id=key;mode=0;selected=-1;spread=false;names=true;anchor=head.position+head.forward*2.3f;rotation=head.rotation;Show();}
-        public void Close(){Clear();root=null;}
+        public void Close(){StopVoice();Clear();root=null;}
         void Clear(){if(root!=null){root.SetActive(false);Object.Destroy(root);}foreach(var m in mats)Object.Destroy(m);foreach(var mesh in meshes)Object.Destroy(mesh);mats.Clear();meshes.Clear();buttons.Clear();parts.Clear();labels.Clear();leaders.Clear();hover=-1;dwell=0;latched=false;}
         TextMesh Label(string value,Vector3 pos,float size,bool button=false){var t=new GameObject("Thai label").AddComponent<TextMesh>();t.transform.SetParent(root.transform,false);t.transform.localPosition=pos;t.text=value;t.fontSize=64;t.characterSize=size;t.anchor=TextAnchor.MiddleCenter;t.alignment=TextAlignment.Center;t.color=new Color(.86f,.95f,1);MissionDirector.ApplyFont(t);if(button)buttons.Add(t);return t;}
         void Button(string value,float x,float y){Label(value,new Vector3(x,y,0),.017f,true);}
@@ -57,9 +60,10 @@ namespace SolarDrift {
             }else{
                 string texture=id=="venus"&&Resources.Load<Texture2D>("Planets/venus_atmosphere")!=null?"venus_atmosphere":id;
                 Sphere(mode==1 ? .92f : .68f,Color.white,Resources.Load<Texture2D>("Planets/"+texture));
-                if(mode==3){var shell=Sphere(.76f,new Color(.22f,.55f,.9f),null);shell.gameObject.SetActive(false);info.text=spec.air+"\nภาพประกอบ ไม่ใช่ความหนาบรรยากาศจริง";}
+                if(mode==3){var shell=Sphere(.79f,Color.white,null);var mat=new Material(Resources.Load<Shader>("SolarShell"));mats.Add(mat);mat.SetColor("_Tint",id=="venus"?new Color(.95f,.72f,.38f,.75f):id=="sun"?new Color(1,.44f,.12f,.85f):new Color(.24f,.58f,1,.65f));mat.SetFloat("_Solar",1);shell.GetComponent<Renderer>().sharedMaterial=mat;if(id=="mercury"||id=="moon")shell.gameObject.SetActive(false);info.text=spec.air+"\nภาพประกอบ ไม่ใช่ความหนาบรรยากาศจริง";}
                 else info.text=mode==1?"มุมมองขยาย | มองปุ่มเพื่อเปลี่ยนระดับ":"เลือกสำรวจพื้นผิว โครงสร้างภายใน หรือบรรยากาศ";
             }
+            Button("ฟังความรู้ / หยุด",.89f,.47f);
         }
         void RefreshLayers(){for(int i=0;i<parts.Count;i++){bool shown=selected<0||selected==i;parts[i].gameObject.SetActive(shown);parts[i].localPosition=new Vector3(spread?(.08f+.14f*i):.28f,0,0);labels[i].gameObject.SetActive(names);leaders[i].gameObject.SetActive(names&&shown);float rr=.39f*(i+.5f)/parts.Count;Vector3 p=model.transform.localPosition+parts[i].localPosition+new Vector3(-rr*.7f,rr*.7f,-.01f);Vector3 q=labels[i].transform.localPosition+Vector3.right*.30f;leaders[i].SetPositions(new[]{p,new Vector3(q.x+.13f,q.y,0),q});}}
         public void Tick(float dt,bool active){
@@ -67,8 +71,9 @@ namespace SolarDrift {
             int hit=-1;float best=4;for(int i=0;i<buttons.Count;i++){if(!buttons[i].gameObject.activeSelf)continue;float a=Vector3.Angle(head.forward,buttons[i].transform.position-head.position);if(a<best){best=a;hit=i;}}
             if(hit!=hover){hover=hit;dwell=0;latched=false;}if(hit>=0&&!latched)dwell+=dt;for(int i=0;i<buttons.Count;i++)buttons[i].color=i==hit?Color.cyan:new Color(.86f,.95f,1);
             if(hit<0||latched||dwell<1.3f)return;latched=true;
+            if(hit==buttons.Count-1){if(voice.isPlaying)StopVoice();else Replay();return;}
             if(hit<4){mode=hit;selected=-1;Show();hover=hit;latched=true;return;}
-            if(hit==4){id="moon";spec=Data[id];mode=0;selected=-1;Show();return;}
+            if(hit==4){StopVoice();id="moon";spec=Data[id];mode=0;selected=-1;Show();if(new OperatorSettings().AutoNarration)Replay();return;}
             if(hit==5){Close();return;}
             if(mode!=2)return;int i=hit-6;
             if(i<parts.Count){selected=selected==i?-1:i;info.text=selected<0?"แสดงทุกชั้น | แบบจำลอง":spec.layers[i]+" | "+spec.detail[i];RefreshLayers();}

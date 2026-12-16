@@ -2,7 +2,7 @@ using UnityEngine;
 namespace SolarDrift {
     static class Realism {
         public static Transform Sky(){
-            var tex=Resources.Load<Texture2D>("Planets/milky_way"); if(tex==null)return null;
+            var tex=Resources.Load<Texture2D>("Planets/nasa_deep_star_map");if(tex==null)tex=Resources.Load<Texture2D>("Planets/milky_way"); if(tex==null)return null;
             var g=GameObject.CreatePrimitive(PrimitiveType.Sphere);g.name="Milky Way 360"; Object.Destroy(g.GetComponent<Collider>());
             g.transform.localScale=Vector3.one*1000;
             g.GetComponent<Renderer>().material=Visuals.Material(tex,new Color(.65f,.65f,.65f),true);return g.transform;

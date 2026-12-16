@@ -83,3 +83,6 @@ GitHub Actions runs a license-independent source asset check. `python3 tools/pre
 
 ## Nakhon Sawan exhibition adaptation
 Start directly in open space, no cockpit or mandatory start panel. Set the next session duration in Operator settings. Navigation > select destination > inspect structure opens optional native Unity four-mode planet observatory. See docs/NAKHON-SAWAN-ADAPTATION.md. All geometry is schematic, and headset validation is pending.
+
+### Observatory audio and imagery
+Uses the pinned reference's ten Thai destination MP3s and welcome, original Cosmic Drift music and NASA deep star map. Venus shows the cloud-top map (old surface asset retained). Settings allow auto narration and music level. Planet inspector includes manual replay. Caption summaries are not verbatim. Attribution in docs/ASSETS.md.
