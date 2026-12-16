@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {SIZE,TILT,rotationRate,decorate,updateVisual,interior,interiorNames} from './observatory-visuals.js?v=13';
+import {SIZE,TILT,rotationRate,decorate,updateVisual,interior,interiorNames,solarSurface,makeRing,tickRing} from './observatory-visuals.js?v=13';
 import {AU,DAYS,point,radius,advance} from './orbit-model.js';
 const $=id=>document.getElementById(id), TAU=Math.PI*2, rad=Math.PI/180;
 const data=[
@@ -16,10 +16,10 @@ const orbitalScale=2.65/radius(9,'exhibition');let angles=data.map((_,i)=>i*2.39
 const orbitMat=new THREE.LineBasicMaterial({color:0x698ba4,transparent:true,opacity:.34}),ringTex=tex('saturn_ring.png');
 function orbitPos(i,mean){if(i===4){const earth=bodies[3]?.root.position||new THREE.Vector3();return earth.clone().add(new THREE.Vector3(...point(4,mean,'exhibition')).multiplyScalar(orbitalScale))}return new THREE.Vector3(...point(i,mean,'exhibition')).multiplyScalar(orbitalScale)}
 function visualRadius(i){return SIZE[i]*(.25/SIZE[0])}
-function planetModel(i,r,geo=sphere){const g=new THREE.Group(),axis=new THREE.Group();axis.rotation.z=TILT[i]*rad;g.add(axis);const material=i===0?new THREE.MeshBasicMaterial({map:tex(data[i][2]),toneMapped:false}):new THREE.MeshStandardMaterial({map:tex(data[i][2]),roughness:.96});const mesh=new THREE.Mesh(geo,material);mesh.scale.setScalar(r);axis.add(mesh);
-if(i===7){const geom=new THREE.RingGeometry(r*1.24,r*2.32,80),p=geom.attributes.position,uv=geom.attributes.uv;for(let k=0;k<p.count;k++)uv.setXY(k,(Math.hypot(p.getX(k),p.getY(k))-r*1.24)/(r*1.08),.5);const ring=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({map:ringTex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=Math.PI/2;axis.add(ring)}
-const fx=decorate(i,r,axis,geo,tex,geo===sphere);return {g,mesh,fx,axis,r}}
-for(let i=0;i<data.length;i++){const m=planetModel(i,visualRadius(i),smallSphere),root=m.g;root.userData.planet=i;system.add(root);const hit=new THREE.Mesh(smallSphere,new THREE.MeshBasicMaterial({visible:false}));hit.scale.setScalar(Math.max(.16,visualRadius(i)*1.2));hit.userData.planet=i;root.add(hit);targets.push(hit);bodies.push({root,mesh:m.mesh,fx:m.fx});if(i>0&&i!==4){const pts=Array.from({length:192},(_,k)=>orbitPos(i,k/192*TAU));system.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),orbitMat))}}
+function planetModel(i,r,geo=sphere){const g=new THREE.Group(),axis=new THREE.Group();axis.rotation.z=TILT[i]*rad;g.add(axis);const material=i===0?solarSurface(tex(data[i][2])):new THREE.MeshStandardMaterial({map:tex(data[i][2]),roughness:.96});const mesh=new THREE.Mesh(geo,material);mesh.scale.setScalar(r);axis.add(mesh);
+let ring=null;if(i===7){ring=makeRing(r,ringTex,mesh);axis.add(ring)}
+const fx=decorate(i,r,axis,geo,tex,geo===sphere);return {g,mesh,fx,axis,r,ring}}
+for(let i=0;i<data.length;i++){const m=planetModel(i,visualRadius(i),smallSphere),root=m.g;root.userData.planet=i;system.add(root);const hit=new THREE.Mesh(smallSphere,new THREE.MeshBasicMaterial({visible:false}));hit.scale.setScalar(Math.max(i===4?.035:.06,visualRadius(i)*1.25));hit.userData.planet=i;root.add(hit);targets.push(hit);bodies.push({root,mesh:m.mesh,fx:m.fx,ring:m.ring});if(i>0&&i!==4){const pts=Array.from({length:192},(_,k)=>orbitPos(i,k/192*TAU));system.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),orbitMat))}}
 const moonOrbit=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:64},(_,k)=>new THREE.Vector3(...point(4,k/64*TAU,'exhibition')).multiplyScalar(orbitalScale))),orbitMat);system.add(moonOrbit);
 const halo=new THREE.Mesh(new THREE.TorusGeometry(.19,.009,6,48),new THREE.MeshBasicMaterial({color:0xffd477,transparent:true,opacity:.9}));halo.rotation.x=Math.PI/2;halo.visible=false;system.add(halo);
 const holder=new THREE.Group();scene.add(holder);
@@ -94,11 +94,11 @@ renderer.xr.addEventListener('sessionend',()=>{activeXR=false;document.body.clas
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let last=performance.now(),lastMap=0,lastUI=0;
 renderer.setAnimationLoop(now=>{const wall=Math.max(0,(now-last)/1000),dt=Math.min(.08,wall);last=now;elapsed+=dt;
-for(let i=0;i<bodies.length;i++){angles[i]=advance(i,angles[i],dt,1,false);const b=bodies[i];b.root.position.copy(orbitPos(i,angles[i]));b.mesh.rotation.y=elapsed*rotationRate(i);lightDir.copy(b.root.position).negate();if(lightDir.lengthSq()<.001)lightDir.set(-.5,.4,1);updateVisual(b.fx,b.mesh.rotation.y,elapsed,lightDir.normalize());}moonOrbit.position.copy(bodies[3].root.position);
+for(let i=0;i<bodies.length;i++){angles[i]=advance(i,angles[i],dt,1,false);const b=bodies[i];b.root.position.copy(orbitPos(i,angles[i]));b.mesh.rotation.y=elapsed*rotationRate(i);lightDir.copy(b.root.position).negate();if(lightDir.lengthSq()<.001)lightDir.set(-.5,.4,1);updateVisual(b.fx,b.mesh.rotation.y,elapsed,lightDir.normalize());if(i===0)b.mesh.material.uniforms.clock.value=elapsed;tickRing(b.ring,center);}moonOrbit.position.copy(bodies[3].root.position);
 const t=currentTarget();if(t>=0){halo.position.copy(bodies[t].root.position);halo.scale.setScalar(Math.max(1,visualRadius(t)/.16));halo.visible=true}else halo.visible=false;
 if(round?.state==='play'&&(!document.hidden||activeXR)){round.remaining=Math.max(0,round.remaining-wall);if(round.remaining<=0){round.state='timeout';disposeInspection();flash('หมดเวลา');tone(false)}}
 if(activeXR){for(const i of controllerInputs){for(const [name,mesh] of i.joints){const j=i.tracked.joints?.[name];mesh.visible=!!(i.source?.hand&&j?.visible);if(mesh.visible){mesh.position.copy(j.position);mesh.scale.setScalar(Math.max(.006,j.jointRadius||.008))}}const b=!!i.source?.gamepad?.buttons[5]?.pressed;if(b&&!i.lastB)toggleMenu();i.lastB=b}updateHolds();placeXR();if(menuOpen)drawPanel();drawHUD()}
-if(inspect){holder.position.lerp(inspectDestination,1-Math.exp(-dt*9));if(!pcDrag&&!activeHolds.size)inspect.mesh.rotation.y+=dt*.1;lightDir.copy(center).sub(holder.position);if(lightDir.lengthSq()<.001)lightDir.set(-.5,.4,1);updateVisual(inspect.fx,inspect.mesh.rotation.y,elapsed,lightDir.normalize())}
+if(inspect){holder.position.lerp(inspectDestination,1-Math.exp(-dt*9));if(!pcDrag&&!activeHolds.size)inspect.mesh.rotation.y+=dt*.1;lightDir.copy(center).sub(holder.position);if(lightDir.lengthSq()<.001)lightDir.set(-.5,.4,1);updateVisual(inspect.fx,inspect.mesh.rotation.y,elapsed,lightDir.normalize());if(selected===0)inspect.mesh.material.uniforms.clock.value=elapsed;tickRing(inspect.ring,center)}
 if(sample.visible){crystal.rotation.y+=dt*1.8;sampleRing.rotation.z+=dt*.7}
 if(now-lastMap>100){lastMap=now;drawMap();document.documentElement.dataset.frame='rendering'}if(now-lastUI>160){lastUI=now;syncMission();if(activeXR){if(menuOpen)drawPanel();drawHUD()}}if(now>toastUntil)$('toast').textContent='';renderer.render(scene,camera)});
 support();syncMission();document.documentElement.dataset.edition='v13';
