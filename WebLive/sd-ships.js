@@ -1,6 +1,6 @@
 // Ship flow: pick a ship (5 craft with different power / speed / armor / fire style) before every launch.
 // Adds: ship stats + fire styles (laser, blaster, cannon, scatter, railgun), armor, new hangar screen drawn on the game's panel.
-// Hooks (game code): __sdHangar.draw (ship page), __sdFire (after each shot), cooldown factor ship.cd, ship getter. Disable: ?ships=off
+// Hooks (game code): __sdFire (after each shot), cooldown factor ship.cd, ship getter. Disable: ?ships=off
 import { SHIPS } from './campaign-cockpit.js?v=36';
 import * as THREE from 'three';
 if (new URLSearchParams(location.search).get('ships') !== 'off') {
@@ -19,40 +19,7 @@ SHIPS[1].damage = 0; SHIPS[2].damage = 1;
 if (!SHIPS.some(s => s.id === 'nova')) SHIPS.push(
   { id: 'nova', name: 'NOVA', model: 'craft-racer', speed: 1.1, boost: 1.12, damage: 0, color: 0xff9a5c, ...DEF.nova },
   { id: 'lancer', name: 'LANCER', model: 'craft-speederb', speed: .95, boost: 1.0, damage: 2, color: 0xc08bff, ...DEF.lancer });
-for (const s of SHIPS) { const d = DEF[s.id]; if (d) s.role = new URLSearchParams(location.search).get('lang') === 'th' ? d.roleTh : d.role; }
-
-// ---------- hangar screen ----------
-const ICON = {   // little pictograms of each fire pattern, drawn at (x,y) in 'col'
-  laser: (c, x, y) => { c.moveTo(x - 60, y); c.lineTo(x + 60, y); },
-  blaster: (c, x, y) => { for (let i = -3; i <= 3; i++) { c.moveTo(x + i * 18 - 6, y); c.lineTo(x + i * 18 + 6, y); } },
-  cannon: (c, x, y) => { c.moveTo(x - 60, y); c.lineTo(x + 20, y); c.moveTo(x + 52, y); c.arc(x + 36, y, 16, 0, 6.3); },
-  scatter: (c, x, y) => { c.moveTo(x - 50, y); c.lineTo(x + 60, y - 34); c.moveTo(x - 50, y); c.lineTo(x + 64, y); c.moveTo(x - 50, y); c.lineTo(x + 60, y + 34); },
-  rail: (c, x, y) => { c.moveTo(x - 64, y); c.lineTo(x + 64, y); for (const d of [-14, 16, 44]) { c.moveTo(x + d, y - 14); c.lineTo(x + d, y + 14); } },
-};
-const hex = n => '#' + n.toString(16).padStart(6, '0');
-function bar(c, h, U, x, y, label, v, col) {
-  U.txt(c, label, x, y + 19, 22, U.C.dim, 700, 'left', 4);
-  for (let i = 0; i < 5; i++) { c.fillStyle = i < v ? col : 'rgba(255,255,255,.12)'; c.beginPath(); c.roundRect(x + 170 + i * 64, y, 56, 22, 6); c.fill(); }
-}
-globalThis.__sdHangar = {
-  picked: false,
-  draw(c, h) {
-    const U = globalThis.__sdUI; if (!U?.screen) return false;
-    const ships = h.SHIPS, cur = ships[h.index] || ships[0]; if (!cur || !cur.stats) return false; const col = hex(cur.color), th = U.LANG === 'th', d = DEF[cur.id];
-    const specs = ships.map((s, j) => ({ id: 'ship-' + j, kind: 'card', on: j === h.index, color: hex(s.color), x: 70 + j * 264, y: 628, w: 250, h: 110, fn: () => h.pick(j), ship: s }));
-    specs.push({ id: 'launch', kind: 'primary', x: 470, y: 764, w: 500, h: 84, label: U.T('LAUNCH'), fn: h.launch }, { id: 'back', kind: 'secondary', x: 70, y: 770, w: 240, h: 72, label: U.T('BACK'), fn: h.back });
-    return U.screen(c, h, specs, () => {
-      U.txt(c, U.T('HANGAR'), 84, 156, 22, U.C.accent, 700, 'left', 8);
-      c.save(); c.shadowColor = col; c.shadowBlur = 24; U.txt(c, cur.name, 84, 252, 84, col, 800, 'left', 4); c.restore();
-      U.txt(c, th ? d.roleTh : d.role, 86, 300, 28, U.C.text, 600, 'left', 0);
-      bar(c, h, U, 84, 346, 'POWER', cur.stats[0], '#FF9A5C'); bar(c, h, U, 84, 392, 'SPEED', cur.stats[1], '#5CCBFF'); bar(c, h, U, 84, 438, 'ARMOR', cur.stats[2], '#7DF0B8');
-      c.strokeStyle = col; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); ICON[cur.fire]?.(c, 158, 542); c.stroke();
-      U.txt(c, cur.fireName, 270, 536, 36, col, 800, 'left', 4); U.txt(c, th ? d.descTh : d.desc, 270, 578, 24, U.C.dim, 600, 'left', 0);
-    }, .6, () => {
-      for (const b of specs) if (b.ship) { const s = b.ship, cc = hex(s.color); U.txt(c, s.name, b.x + b.w / 2, b.y + 48, 32, b.on ? '#FFFFFF' : cc, 800, 'center', 3); c.strokeStyle = cc; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); ICON[s.fire]?.(c, b.x + b.w / 2, b.y + 82); c.stroke(); }
-    });
-  },
-};
+for (const s of SHIPS) { const d = DEF[s.id]; if (d) s.role = new URLSearchParams(location.search).get('lang') !== 'en' ? d.roleTh : d.role; }
 
 // ---------- fire styles (after every shot) ----------
 const lines = [], beamMat = col => new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .95, toneMapped: false, blending: THREE.AdditiveBlending });

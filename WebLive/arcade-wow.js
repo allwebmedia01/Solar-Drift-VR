@@ -99,7 +99,7 @@ const toast = document.createElement('div'); toast.id = 'aw-toast';
 const flash = document.createElement('div'); flash.id = 'aw-flash';
 const sq = document.createElement('div'); sq.id = 'aw-squad';
 document.body.append(cv, toast, flash, sq);
-const TH = new URLSearchParams(location.search).get('lang') === 'th';
+const TH = new URLSearchParams(location.search).get('lang') !== 'en';
 function announce(title, sub, hex) { toast.style.setProperty('--c', hex); flash.style.setProperty('--c', hex); toast.innerHTML = title + (sub ? '<small>' + sub + '</small>' : ''); for (const el of [toast, flash]) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
 function squadAlert(where, n, pattern) { sq.textContent = '⚠ INCOMING SQUAD · ' + where + ' · ' + n + ' SHIPS · ' + pattern.toUpperCase(); sq.classList.remove('on'); void sq.offsetWidth; sq.classList.add('on'); }
 

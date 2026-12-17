@@ -23,9 +23,14 @@ export const WEAPONS=[
  {name:'EMP',damage:1,cooldown:.72,color:0x76ffd0}
 ];
 export function makeDefense({arcade=false}={}){
- const waves=arcade?ARCADE_WAVES:WAVES;let s;
+ const base=arcade?ARCADE_WAVES:WAVES, waves=base.slice();let s;
  function reset(){s={mode:'home',wave:0,stage:1,shield:100,hull:100,repairs:0,repairCooldown:0,score:0,combo:0,best:0,spawned:0,cleared:0,clock:0,delay:0,training:false,cores:0,level:1,weapon:0,unlocked:1,drone:0,boost:100,pickups:0,bosses:0,overdrive:0,comboClock:0,kills:0};return s}reset();
- function start(){reset();s.mode='training';s.training=true;if(arcade){trained();s.delay=0}return s}
+ function start(difficulty=2){
+   reset();
+   const pace=[0.7,1,1.3][difficulty-1]??1;
+   base.forEach((w,i)=>{waves[i]={...w,speed:w.speed*pace,interval:w.interval/pace}});
+   s.difficulty=difficulty;
+   s.mode='training';s.training=true;if(arcade){trained();s.delay=0}return s}
  function trained(){if(s.mode!=='training')return;s.training=false;s.mode='play';s.wave=1;s.delay=2;s.clock=0;s.spawned=s.cleared=0}
  function tick(dt,active){if(s.mode!=='play')return false;s.clock+=dt;if(arcade){s.overdrive=Math.max(0,s.overdrive-dt);s.comboClock=Math.max(0,s.comboClock-dt);if(!s.comboClock)s.combo=0}s.repairCooldown=Math.max(0,s.repairCooldown-dt);s.drone=Math.max(0,s.drone-dt);const w=waves[s.wave-1];if(s.spawned<w.count){s.delay-=dt;if(s.delay<=0){s.delay=w.interval;s.spawned++;return true}}else if(active===0){if(s.wave===waves.length){if(s.bosses!==3){s.mode='lose';return false}s.mode='win';s.score+=s.shield*10}else{s.wave++;s.stage=waves[s.wave-1].stage;s.spawned=s.cleared=0;s.delay=arcade?.8:3.5}}return false}
  function hit(boss=false){if(s.mode==='training'){trained();return}if(s.mode!=='play')return;s.combo++;s.kills++;if(arcade){s.comboClock=7;if(s.kills%5===0)s.overdrive=7}s.best=Math.max(s.best,s.combo);s.cleared++;s.score+=(boss?700:120)+Math.min(10,s.combo-1)*20;if(arcade&&s.overdrive>0)s.score+=50;if(boss){s.bosses++;s.shield=Math.min(100,s.shield+(arcade?22:12));if(arcade)s.hull=Math.min(100,s.hull+20)}}
