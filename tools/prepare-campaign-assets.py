@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as temp:
             n=item.name
             if not item.isfile() or not n.startswith("package/examples/jsm/"): continue
             rel=n.removeprefix("package/examples/jsm/")
-            if rel=="loaders/KTX2Loader.js" or rel.startswith("libs/basis/") and pathlib.Path(rel).suffix in (".js",".wasm",".txt") or rel in ("libs/ktx-parse.module.js","libs/zstddec.module.js","libs/meshopt_decoder.module.js","utils/WorkerPool.js","utils/BufferGeometryUtils.js","math/ColorSpaces.js"):
+            if rel in ("loaders/KTX2Loader.js","loaders/DRACOLoader.js") or rel.startswith("libs/draco/gltf/") and pathlib.Path(rel).suffix in (".js",".wasm") or rel.startswith("libs/basis/") and pathlib.Path(rel).suffix in (".js",".wasm",".txt") or rel in ("libs/ktx-parse.module.js","libs/zstddec.module.js","libs/meshopt_decoder.module.js","utils/WorkerPool.js","utils/BufferGeometryUtils.js","math/ColorSpaces.js"):
                 dest=root/"vendor"/rel
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 dest.write_bytes(tar.extractfile(item).read())
