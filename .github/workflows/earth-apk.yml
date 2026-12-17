@@ -1,0 +1,23 @@
+name: Earth Defense offline APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/earth-apk]
+    paths: ['android/**', '.github/workflows/earth-apk.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/prepare-campaign-assets.py
+      - run: bash android/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SolarDrift-EarthDefense
+          path: |
+            SolarDrift.apk
+            SolarDrift.apk.sha256
+          if-no-files-found: error
