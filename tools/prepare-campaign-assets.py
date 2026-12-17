@@ -52,3 +52,28 @@ if not sky.exists() or jpeg_size(sky.read_bytes())!=(4096,2048):
     if len(data)>16*1024*1024 or jpeg_size(data)!=(4096,2048): raise SystemExit("NASA starfield size mismatch")
     sky.write_bytes(data)
 print("NASA SVS starfield 4096x2048",hashlib.sha256(sky.read_bytes()).hexdigest())
+
+# V29: version-pinned CC0 fictional spacecraft and NASA educational models.
+import json, struct
+extras = [
+ ("freighter.glb","https://tevy.dev/models/scifi-freighter/v1/lod1.glb",4),
+ ("shuttle.glb","https://tevy.dev/models/scifi-shuttle/v1/lod1.glb",4),
+ ("hangar.glb","https://tevy.dev/models/scifi-hangar/v2/lod1.glb",4),
+ ("sentry.glb","https://tevy.dev/models/sentry-turret/v1/lod2.glb",2),
+ ("nasa-iss.glb","https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/international-space-station-%28iss%29-%28a%29/International%20Space%20Station%20%28ISS%29%20%28A%29.glb",4),
+ ("nasa-moon.glb","https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014959/Moon_NASA_LRO_8k_Topo_Small.glb",24),
+]
+for name,url,limit_mb in extras:
+    dest=assets/name
+    req=urllib.request.Request(url,headers={"User-Agent":"SolarDrift-Educational-Exhibit/1.0"})
+    with urllib.request.urlopen(req,timeout=90) as response:
+        data=response.read(limit_mb*1024*1024+1)
+    if len(data)>limit_mb*1024*1024 or len(data)<20 or data[:4]!=b"glTF": raise SystemExit("Invalid GLB "+name)
+    version,total,n,kind=struct.unpack_from("<IIII",data,4)
+    if version!=2 or total!=len(data) or kind!=0x4e4f534a or n>len(data)-20: raise SystemExit("Invalid GLB container "+name)
+    meta=json.loads(data[20:20+n])
+    for item in meta.get("buffers",[])+meta.get("images",[]):
+        if item.get("uri") and not item["uri"].startswith("data:"): raise SystemExit("External dependency in "+name)
+    if not meta.get("meshes"): raise SystemExit("Empty model "+name)
+    dest.write_bytes(data)
+    print("V29 verified GLB",name,len(data),hashlib.sha256(data).hexdigest())

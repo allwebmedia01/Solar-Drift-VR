@@ -20,3 +20,8 @@ Three additional Kenney Space Station Kit CC0 GLB models (`computer-wide`, `stru
 
 ## V28 cinematic visuals
 NASA Scientific Visualization Studio, Ernie Wright / Tom Bridgman, [Deep Star Maps #3895](https://science.nasa.gov/svs/deep-star-maps/) — celestial `starmap_4k.jpg`, 4096 × 2048. Downloaded during build, validated for JPEG dimensions and logged/verified by SHA256 on publication. No NASA branding or endorsement. The separate colored nebula layer is procedural artistic scenery, not a NASA observation. Sun and atmosphere effects are illustrative; distances and scale are fictional arcade values. Adaptive quality uses measured frame time to tune desktop pixel ratio, XR foveation, atmospheric intensity and speed streak density.
+
+## V29 model sources
+- NASA SVS #14959, [Moon 3D Models for Web, AR, and Animation](https://science.nasa.gov/svs/moon-3d-models-for-web-ar-and-animation/), LRO topographic GLB.
+- NASA/Ames, [ISS (A)](https://science.nasa.gov/3d-resources/international-space-station-iss-a/). Decorative orbital landmark, not a combat target; fictional scale and orbit.
+- tevy CC0: [Freighter v1 LOD1](https://tevy.dev/models/scifi-freighter), [Shuttle v1 LOD1](https://tevy.dev/models/scifi-shuttle), [Hangar v2 LOD1](https://tevy.dev/models/scifi-hangar), [Sentry v1 LOD2](https://tevy.dev/models/sentry-turret). Prepared locally, structurally validated as embedded GLB, SHA256 logged and verified on publication. NASA media guidelines apply; no NASA endorsement. Hangar visible on ship selection; station sentries are decorative.
