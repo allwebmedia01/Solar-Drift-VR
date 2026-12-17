@@ -61,7 +61,7 @@ extras = [
  ("hangar.glb","https://tevy.dev/models/scifi-hangar/v2/lod1.glb",4),
  ("sentry.glb","https://tevy.dev/models/sentry-turret/v1/lod2.glb",2),
  ("nasa-iss.glb","https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/international-space-station-%28iss%29-%28a%29/International%20Space%20Station%20%28ISS%29%20%28A%29.glb",4),
- ("nasa-moon.glb","https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014959/Moon_NASA_LRO_8k_Topo_Small.glb",24),
+ ("nasa-moon.glb","https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014959/Moon_NASA_LRO_15k_Grid_Small.glb",12),
 ]
 for name,url,limit_mb in extras:
     dest=assets/name
@@ -77,3 +77,24 @@ for name,url,limit_mb in extras:
     if not meta.get("meshes"): raise SystemExit("Empty model "+name)
     dest.write_bytes(data)
     print("V29 verified GLB",name,len(data),hashlib.sha256(data).hexdigest())
+
+# V30: CC0 audio from the original authors' OpenGameArt uploads.
+import io, zipfile
+audio_dir=root/"assets"/"arcade"
+audio_dir.mkdir(parents=True,exist_ok=True)
+def verified_download(url,digest,limit):
+    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"SolarDrift-Educational-Exhibit/1.0"}),timeout=90) as r:
+        data=r.read(limit+1)
+    if len(data)>limit or hashlib.sha256(data).hexdigest()!=digest: raise SystemExit("Audio/asset checksum mismatch: "+url)
+    return data
+archive=verified_download("https://opengameart.org/sites/default/files/sci-fi_sounds.zip","119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",12*1024*1024)
+mapping={"laser":"laserSmall_000","plasma":"laserLarge_001","ion":"laserLarge_004","emp":"forceField_002","hit":"impactMetal_001","destroy":"explosionCrunch_002","impact":"lowFrequency_explosion_000","boss":"spaceEngineLarge_001","start":"computerNoise_000","pickup":"laserRetro_002","combo":"laserRetro_004","clear":"forceField_004","lose":"lowFrequency_explosion_001"}
+with zipfile.ZipFile(io.BytesIO(archive)) as z:
+    members={pathlib.PurePosixPath(n).name:n for n in z.namelist()}
+    for key,source in mapping.items():
+        data=z.read(members[source+".ogg"])
+        if not data.startswith(b"OggS"): raise SystemExit("Invalid OGG "+source)
+        (audio_dir/(key+".ogg")).write_bytes(data)
+music=verified_download("https://opengameart.org/sites/default/files/8bit-spaceshooter.mp3","f8a232f6fc5a52d1ea85705447617a1d6132e63d993d63ad542c253f1b614b93",5*1024*1024)
+(audio_dir/"battle.mp3").write_bytes(music)
+print("V30 verified 13 CC0 Kenney samples and HydroGene arcade music")
