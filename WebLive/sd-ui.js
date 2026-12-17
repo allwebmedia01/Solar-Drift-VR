@@ -51,7 +51,7 @@ globalThis.__sdUI = Object.assign(globalThis.__sdUI || {}, ui, {
     const specs = [
       { id: 'start', kind: 'primary', x: 470, y: 506, w: 500, h: 104, label: T(ready ? 'PLAY' : 'LOADING'), fn: h.start },
       { id: 'ship', kind: 'secondary', x: 470, y: 630, w: 500, h: 74, label: T('SELECT SHIP'), fn: h.openShip },
-      { id: 'skin', kind: 'ghost', x: 84, y: 772, w: 300, h: 62, label: T('COCKPIT') + '  ' + (h.skinIndex + 1) + '/5', fn: h.skinCycle },
+      { id: 'skin', kind: 'ghost', x: 84, y: 772, w: 300, h: 62, label: T('COCKPIT') + '  ' + (h.skinIndex + 1) + '/' + h.skinCount, fn: h.skinCycle },
       { id: 'audio', kind: 'ghost', x: 1056, y: 772, w: 300, h: 62, label: T(h.muted ? 'SOUND OFF' : 'SOUND ON'), fn: h.toggleAudio },
     ];
     return screen(c, h, specs, () => {
@@ -67,7 +67,7 @@ globalThis.__sdUI = Object.assign(globalThis.__sdUI || {}, ui, {
       { id: 'resume', kind: 'primary', x: 470, y: 370, w: 500, h: 104, label: T('RESUME'), fn: h.resume },
       { id: 'home', kind: 'secondary', x: 470, y: 494, w: 500, h: 74, label: T('MAIN MENU'), fn: h.home },
       { id: 'cockpit', kind: 'ghost', x: 150, y: 680, w: 340, h: 62, label: T('COCKPIT') + '  ' + (h.cockpitOn ? 'ON' : 'OFF'), fn: h.toggleCockpit },
-      { id: 'skin', kind: 'ghost', x: 550, y: 680, w: 340, h: 62, label: T('COCKPIT') + ' STYLE ' + (h.skinIndex + 1) + '/5', fn: h.skinCycle },
+      { id: 'skin', kind: 'ghost', x: 550, y: 680, w: 340, h: 62, label: T('COCKPIT') + ' STYLE ' + (h.skinIndex + 1) + '/' + h.skinCount, fn: h.skinCycle },
       { id: 'audio', kind: 'ghost', x: 950, y: 680, w: 340, h: 62, label: T(h.muted ? 'SOUND OFF' : 'SOUND ON'), fn: h.toggleAudio },
     ];
     return screen(c, h, specs, () => { txt(c, T('PAUSED'), 720, 300, 96, C.text, 800, 'center', 10); }, .88);
