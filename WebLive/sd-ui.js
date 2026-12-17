@@ -1,7 +1,7 @@
 // Clean "global commercial" UI layer: one design system for the in-game panel (home, pause, hangar, result chrome),
-// English-first copy with an optional Thai mode (?lang=th), and translation of the game's remaining Thai messages.
+// Thai by default, English via ?lang=en.
 // The game still owns hit-testing: every button is registered through the game's own button(), then we repaint it in our style.
-const P = new URLSearchParams(location.search), LANG = P.get('lang') === 'th' ? 'th' : 'en';
+const P = new URLSearchParams(location.search), LANG = P.get('lang') !== 'en' ? 'th' : 'en';
 const FONT = LANG === 'th' ? "'Sarabun','Segoe UI',system-ui,sans-serif" : "'Segoe UI','Inter',system-ui,'Sarabun',sans-serif";
 const C = { text: '#F2F7FB', dim: '#8FA6B8', faint: '#5F7486', accent: '#5CE1E6', accent2: '#35B9E0', warm: '#FFB454', danger: '#FF6B6B', glass: 'rgba(8,16,28,', line: 'rgba(255,255,255,.12)' };
 const TH = { PLAY: 'เริ่มเกม', 'SELECT SHIP': 'เลือกยาน', LOADING: 'กำลังโหลด…', BEST: 'สถิติ', PAUSED: 'หยุดพัก', RESUME: 'เล่นต่อ', 'MAIN MENU': 'หน้าแรก', 'SOUND ON': 'เสียง เปิด', 'SOUND OFF': 'เสียง ปิด', COCKPIT: 'ห้องนักบิน', 'LAUNCH': 'ขึ้นยาน · เริ่มเกม', BACK: 'กลับ', 'YOUR SHIP': 'ยานของคุณ', HANGAR: 'โรงเก็บยาน' };
@@ -46,22 +46,6 @@ export function screen(c, h, specs, paint, alpha, after) {
 }
 export const ui = { txt, panel, draw, C, FONT, LANG, T, screen };
 globalThis.__sdUI = Object.assign(globalThis.__sdUI || {}, ui, {
-  home(c, h) {
-    const ready = h.loaded, best = String(h.highScore).padStart(6, '0');
-    const specs = [
-      { id: 'start', kind: 'primary', x: 470, y: 506, w: 500, h: 104, label: T(ready ? 'PLAY' : 'LOADING'), fn: h.start },
-      { id: 'ship', kind: 'secondary', x: 470, y: 630, w: 500, h: 74, label: T('SELECT SHIP'), fn: h.openShip },
-      { id: 'skin', kind: 'ghost', x: 84, y: 772, w: 300, h: 62, label: T('COCKPIT') + '  ' + (h.skinIndex + 1) + '/5', fn: h.skinCycle },
-      { id: 'audio', kind: 'ghost', x: 1056, y: 772, w: 300, h: 62, label: T(h.muted ? 'SOUND OFF' : 'SOUND ON'), fn: h.toggleAudio },
-    ];
-    return screen(c, h, specs, () => {
-      c.save(); c.shadowColor = 'rgba(70,200,255,.45)'; c.shadowBlur = 40; txt(c, 'EARTH DEFENSE', 720, 330, 118, C.text, 800, 'center', 6); c.restore();
-      txt(c, 'PROTECT THE PLANET', 720, 396, 26, C.dim, 600, 'center', 12);
-      txt(c, T('BEST') + '  ' + best, 1316, 96, 22, C.warm, 700, 'right', 3);
-      txt(c, T('YOUR SHIP') + '  ·  ' + h.shipName, 720, 470, 23, C.accent, 700, 'center', 4);
-      txt(c, 'WASD FLY   ·   MOUSE AIM   ·   CLICK FIRE   ·   Q WEAPON   ·   SHIFT BOOST', 720, 748, 17, C.faint, 600, 'center', 2);
-    }, .82);
-  },
   pause(c, h) {
     const specs = [
       { id: 'resume', kind: 'primary', x: 470, y: 370, w: 500, h: 104, label: T('RESUME'), fn: h.resume },

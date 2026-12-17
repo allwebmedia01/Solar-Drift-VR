@@ -28,7 +28,7 @@ function speakFallback(f) {
   try { if (!('speechSynthesis' in globalThis) || !speechSynthesis.getVoices().some(v => v.lang?.toLowerCase().startsWith('th'))) return;
     const u = new SpeechSynthesisUtterance(f.say); u.lang = 'th-TH'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
 }
-const TH_ = new URLSearchParams(location.search).get('lang') === 'th';
+const TH_ = new URLSearchParams(location.search).get('lang') !== 'en';
 const EN = {"magnet":["MAGNETOSPHERE","Earth’s magnetic field shields us from the solar wind."],"debris":["SPACE DEBRIS","Even tiny space junk travels fast enough to be dangerous."],"ring":["SATURN’S RINGS","Saturn’s rings are made of countless chunks of ice."],"tide":["GRAVITY","The Moon’s gravity pulls the oceans into tides."],"meteor":["SHOOTING STARS","The atmosphere burns up almost every meteor."],"flare":["SOLAR FLARES","Solar storms create the aurora."],"station":["SPACE STATION","The ISS circles Earth about sixteen times a day."]};
 if (!TH_) for (const f of FACTS) { const e = EN[f.id]; if (e) { f.cap = e[0]; f.say = e[1]; } }
 function speakEn(f) { try { if (!('speechSynthesis' in globalThis)) return; const u = new SpeechSynthesisUtterance(f.say); u.lang = 'en-US'; u.rate = .98; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { } }
@@ -90,7 +90,7 @@ export function drawResult(c, s, h) {
   if (s.mode !== 'win' && s.mode !== 'lose') return false;
   const f = resultKey(s), win = s.mode === 'win', t = Math.min(1, f / 14), ease = 1 - Math.pow(1 - t, 3);
   const stars = win ? (s.shield >= 70 ? 3 : s.shield >= 35 ? 2 : 1) : 0;
-  c.save(); c.fillStyle = 'rgba(3,10,20,.9)'; c.beginPath(); c.roundRect(10, 10, 1420, 880, 32); c.fill(); c.textAlign = 'center'; h.text(c, 'S O L A R   D R I F T   /   V R', 720, 115, 35, '#a2eee1', 700);
+  c.save(); c.fillStyle = 'rgba(3,10,20,.9)'; c.beginPath(); c.roundRect(10, 10, 1420, 880, 32); c.fill(); c.textAlign = 'center'; h.text(c, h.summary, 720, 115, 35, '#a2eee1', 700);
   earth(c, 380, 420, 190, win, f, s.shield);
   // title (<=3 words)
   c.textAlign = 'left'; c.shadowColor = win ? '#2dd4b0' : '#ff5a45'; c.shadowBlur = 22; h.text(c, win ? 'EARTH SAVED' : 'EARTH LOST', 650, 280, 86, win ? '#a1ffdd' : '#ff8c79', 900); c.shadowBlur = 0;
@@ -111,7 +111,7 @@ export function drawResult(c, s, h) {
     c.strokeStyle = '#d9f6ff'; c.lineWidth = 4; c.lineCap = 'round'; for (const k of [1, 2]) { c.beginPath(); c.arc(1338, 680, 9 * k + 4, -.8, .8); c.stroke(); }
     if (!spoken && f >= 26) { spoken = true; say(fact, h.muted); } }
   // actions
-  h.button('retry', 640, 756, 480, 100, TH_ ? 'เล่นอีกครั้ง' : 'PLAY AGAIN', h.begin, true); h.button('home', 1140, 756, 240, 100, TH_ ? 'หน้าแรก' : 'MENU', h.home);
+  h.button('home', 640, 756, 740, 100, TH_ ? 'กลับไปเลือกยาน' : 'SELECT SHIP', h.home, true);
   c.restore(); return true;
 }
 globalThis.__sdResult = { drawResult, resultKey };
