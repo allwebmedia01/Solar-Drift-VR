@@ -2,7 +2,7 @@ import * as THREE from 'three';
 // Both desktop and XR see the same open-canopy cockpit. Keep the center window clear.
 export const SHIPS=[
  {id:'sentinel',name:'SENTINEL',role:'สมดุล · เหมาะสำหรับทุกคน',model:'interceptor',speed:1,boost:1,damage:0,color:0x74d9ff},
- {id:'spectre',name:'SPECTRE',role:'คล่องตัว · บินเร็วขึ้น',model:'craft-racer',speed:1.28,boost:1.18,damage:0,color:0x8affcb},
+ {id:'spectre',name:'SPECTRE',role:'คล่องตัว · บินเร็วขึ้น',model:'shuttle',speed:1.28,boost:1.18,damage:0,color:0x8affcb},
  {id:'guardian',name:'GUARDIAN',role:'โจมตีหนัก · เคลื่อนที่ช้าลง',model:'mothership',speed:.83,boost:.90,damage:1,color:0xffbc79}
 ];
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
