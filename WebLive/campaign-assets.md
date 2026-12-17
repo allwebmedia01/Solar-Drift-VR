@@ -17,3 +17,6 @@ PC: WASD relative to the view; R/F vertical; drag to look; Shift boost; Space br
 
 ## V25 cockpit
 Three additional Kenney Space Station Kit CC0 GLB models (`computer-wide`, `structure-panel`, `computer-system`) are locally embedded in `cockpit-models.json`, converted through the same asset library. Cockpit frame, lighting, dashboard and thrust effects are original procedural geometry. Sentinel (balanced), Spectre (28% faster normal flight), Guardian (additional hit damage) are selectable without changing the campaign stages.
+
+## V28 cinematic visuals
+NASA Scientific Visualization Studio, Ernie Wright / Tom Bridgman, [Deep Star Maps #3895](https://science.nasa.gov/svs/deep-star-maps/) — celestial `starmap_4k.jpg`, 4096 × 2048. Downloaded during build, validated for JPEG dimensions and logged/verified by SHA256 on publication. No NASA branding or endorsement. The separate colored nebula layer is procedural artistic scenery, not a NASA observation. Sun and atmosphere effects are illustrative; distances and scale are fictional arcade values. Adaptive quality uses measured frame time to tune desktop pixel ratio, XR foveation, atmospheric intensity and speed streak density.
