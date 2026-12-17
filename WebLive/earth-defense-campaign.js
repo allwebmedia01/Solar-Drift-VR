@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {decorate,updateVisual} from './observatory-visuals.js?v=17';
-import {makeDefense,WAVES,STAGES,WEAPONS} from './campaign-rules.js?v=24';
+import {makeDefense,WAVES,STAGES,WEAPONS} from './campaign-rules.js?v=26';
 import {createCockpit,SHIPS} from './campaign-cockpit.js?v=25';
 import {createFleetSpectacle} from './fleet-spectacle.js?v=26';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
