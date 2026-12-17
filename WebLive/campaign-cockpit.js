@@ -22,8 +22,13 @@ export function createCockpit({scene,rig}){
   for(let i=0;i<4;i++)box(root,i===1?amber:glow,.035,.017,.045,x+sign*.018,-.48,-.62-i*.075,sign*.13,-.12);
   box(root,rubber,.19,.07,.30,x,-.48,-.26,sign*.10);
  }
+ // Fine structural details, instanced fasteners and indicator lights, clear center view.
+ const boltMat=new THREE.MeshStandardMaterial({color:0x9aabb8,metalness:.9,roughness:.32});
+ const fasteners=new THREE.InstancedMesh(new THREE.CylinderGeometry(.013,.013,.018,6),boltMat,24),dummy=new THREE.Object3D();let n=0;
+ for(const sign of [-1,1])for(let j=0;j<12;j++){dummy.position.set(sign*(.68+(j%2)*.21),-.49-.015*(j%2),-.46-Math.floor(j/2)*.115);dummy.rotation.set(0,0,sign*.12);dummy.updateMatrix();fasteners.setMatrixAt(n++,dummy.matrix)}root.add(fasteners);
+ for(const sign of [-1,1]){box(root,edge,.14,.06,.58,sign*.98,-.63,-1.03,sign*.13,-.15);for(let j=0;j<5;j++)box(root,black,.10,.013,.027,sign*.98,-.588,-.81-j*.075,sign*.13,-.15);strut(V(sign*1.36,.43,-1.30),V(sign*1.05,.66,-.35),.032,black);box(root,amber,.025,.016,.13,sign*.88,-.485,-.36)}
  // Screen embedded in dashboard, not another floating HUD.
- const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const c=document.createElement('canvas');c.width=1536;c.height=384;const ctx=c.getContext('2d');ctx.scale(1.5,1.5);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  const dash=new THREE.Mesh(new THREE.PlaneGeometry(.67,.167),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}));dash.position.set(0,-.657,-1.18);dash.rotation.x=-.18;root.add(dash);box(root,edge,.72,.20,.026,0,-.66,-1.204,0,-.18);
  const props=new THREE.Group();root.add(props);let attached=false,key='';
  function addProps(model){if(attached)return;attached=true;for(const sign of [-1,1]){const panel=model('cockpit-panel',.46);panel.position.set(sign*.98,-.68,-.96);panel.rotation.set(-.55,sign*.12,0);props.add(panel);const system=model('cockpit-console',.26);system.position.set(sign*.75,-.57,-.54);system.rotation.y=sign*.18;props.add(system)}const computer=model('cockpit-computer',.42);computer.position.set(0,-.91,-1.18);props.add(computer)}
