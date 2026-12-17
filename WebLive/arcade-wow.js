@@ -273,7 +273,7 @@ globalThis.__sdTick = function () {
     const rng = globalThis.__sdMagnet; if (d < rng) p.root.position.addScaledVector(delta.normalize(), Math.min(d, dt * (3 + (rng - d) * 1.1)));
     if (d < 1.5 && st.mode === 'play') { usePower(p.type); A.scene.remove(p.root); mine.splice(i, 1); } else if (p.age > 45) { A.scene.remove(p.root); mine.splice(i, 1); }
   }
-  globalThis.__sdMagnet = now < magnetUntil ? 90 : 5;
+  globalThis.__sdMagnet = now < magnetUntil ? 90 : (xr ? 28 : 14);
   if (st.mode === 'play' && lastMode !== 'play') { supplyAt = now + 600; for (let i = 0; i < 4; i++) supply(A, st, true); A.signal(TH ? 'บินด้วย WASD · R/F ขึ้นลง · Shift บูสต์ เพื่อไปเก็บคริสตัลที่กระจายอยู่' : 'FLY WITH WASD · R/F UP/DOWN · SHIFT BOOST · COLLECT THE SCATTERED CRYSTALS', 4.5); }
   lastMode = st.mode;
   if (st.mode === 'play' && now > supplyAt) { supplyAt = now + 8000; if (mine.length + A.pickups.length < 6) supply(A, st, false); }

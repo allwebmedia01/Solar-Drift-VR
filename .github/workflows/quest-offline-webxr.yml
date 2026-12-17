@@ -1,0 +1,53 @@
+name: Build Solar Drift Offline Quest WebXR
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'WebLive/**'
+      - 'quest-offline/**'
+      - 'tools/stage-quest-web.cjs'
+      - '.github/workflows/quest-offline-webxr.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - run: python3 tools/prepare-campaign-assets.py
+      - name: Stage exact WebLive assets
+        run: node tools/stage-quest-web.cjs out/assets/web
+      - name: Compile and package offline APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          B="$ANDROID_HOME/build-tools/34.0.0"
+          J="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir -p out/classes out/dex
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$J" -d out/classes quest-offline/*.java
+          "$B/d8" --lib "$J" --min-api 29 --output out/dex $(find out/classes -name '*.class')
+          "$B/aapt2" compile --dir quest-offline/res -o out/res.zip
+          "$B/aapt2" link -I "$J" --manifest quest-offline/AndroidManifest.xml -o out/base.apk out/res.zip
+          (cd out/dex && zip -q ../base.apk classes.dex)
+          (cd out && zip -q -0 -r base.apk assets)
+          "$B/zipalign" -f 4 out/base.apk out/aligned.apk
+          keytool -genkeypair -keystore out/test.jks -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Solar Drift Test'
+          "$B/apksigner" sign --ks out/test.jks --ks-pass pass:android --key-pass pass:android --out out/Solar-Drift-Offline-WebXR.apk out/aligned.apk
+          "$B/apksigner" verify --verbose out/Solar-Drift-Offline-WebXR.apk
+          python3 -c "import zipfile, pathlib; z=zipfile.ZipFile('out/Solar-Drift-Offline-WebXR.apk'); root=pathlib.Path('out/assets/web'); files=[p for p in root.rglob('*') if p.is_file()]; assert all(z.getinfo('assets/web/'+p.relative_to(root).as_posix()).compress_type==0 and z.read('assets/web/'+p.relative_to(root).as_posix())==p.read_bytes() for p in files); print('APK asset parity verified',len(files))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Solar-Drift-Offline-WebXR
+          path: out/Solar-Drift-Offline-WebXR.apk
+          if-no-files-found: error

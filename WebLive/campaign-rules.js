@@ -23,7 +23,8 @@ export const WEAPONS=[
  {name:'EMP',damage:1,cooldown:.72,color:0x76ffd0}
 ];
 export function makeDefense({arcade=false}={}){
- const waves=arcade?ARCADE_WAVES:WAVES;let s;
+ const base=arcade?ARCADE_WAVES:WAVES;const waves=base.map(w=>({...w}));let difficulty=1,s;
+ function setDifficulty(n){difficulty=Math.max(0,Math.min(2,Math.round(n)));waves.splice(0,waves.length,...base.map(w=>({...w,hp:Math.max(1,w.hp+difficulty-1),speed:w.speed*(.7+difficulty*.3)})));return difficulty;}
  function reset(){s={mode:'home',wave:0,stage:1,shield:100,hull:100,repairs:0,repairCooldown:0,score:0,combo:0,best:0,spawned:0,cleared:0,clock:0,delay:0,training:false,cores:0,level:1,weapon:0,unlocked:1,drone:0,boost:100,pickups:0,bosses:0,overdrive:0,comboClock:0,kills:0};return s}reset();
  function start(){reset();s.mode='training';s.training=true;if(arcade){trained();s.delay=0}return s}
  function trained(){if(s.mode!=='training')return;s.training=false;s.mode='play';s.wave=1;s.delay=2;s.clock=0;s.spawned=s.cleared=0}
@@ -35,5 +36,5 @@ export function makeDefense({arcade=false}={}){
  function repair(){if(s.mode!=='play'||s.repairCooldown>0||(s.hull===100&&s.shield===100))return false;s.hull=Math.min(100,s.hull+35);s.shield=Math.min(100,s.shield+15);s.repairs++;s.repairCooldown=25;return true}
  function cycle(){s.weapon=(s.weapon+1)%s.unlocked;return WEAPONS[s.weapon]}
  function boost(dt,wanted){const active=wanted&&s.boost>1;s.boost=Math.max(0,Math.min(100,s.boost+dt*(active?-24:13)));return active}
- return {arcade,waves,reset,start,tick,hit,impact,pickup,playerHit,repair,cycle,boost,get state(){return s},get weapon(){return WEAPONS[s.weapon]}};
+ return {arcade,waves,setDifficulty,get difficulty(){return difficulty},reset,start,tick,hit,impact,pickup,playerHit,repair,cycle,boost,get state(){return s},get weapon(){return WEAPONS[s.weapon]}};
 }

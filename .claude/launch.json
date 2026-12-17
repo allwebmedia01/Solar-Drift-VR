@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "solar-drift-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["serve-local.cjs"],
+      "port": 8099
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Result screen (UI/UX): drawn into the game's own panel canvas so it works on desktop AND in VR.
-// Minimal text by design: big Earth, 3 stars, score, best-combo icon, ONE fact icon (<=3 words) + one spoken sentence.
+// Mission summary: Earth, score, 6 stat cards (time, kills, combo, motherships, items, shield), ONE fact icon (<=3 words).
 // Registered as globalThis.__sdResult; the game calls drawResult() and falls back to its old screen if this file is missing.
 const EARTH = new Image(); EARTH.src = 'assets/planets/earth.jpg';
 const FACTS = [
@@ -60,12 +60,6 @@ const ICON = {
   station(c, x, y, r) { c.fillStyle = '#cfd8e3'; c.fillRect(x - r * .18, y - r * .3, r * .36, r * .6); c.fillStyle = '#4c8dff'; for (const sx of [-1, 1]) { c.fillRect(sx > 0 ? x + r * .28 : x - r * .98, y - r * .38, r * .7, r * .3); c.fillRect(sx > 0 ? x + r * .28 : x - r * .98, y + r * .08, r * .7, r * .3); }
     c.fillStyle = '#e8eef5'; c.fillRect(x - r * .6, y - r * .05, r * 1.2, r * .1); },
 };
-function star(c, x, y, r, on, scale = 1, alpha = 1) {
-  c.save(); c.translate(x, y); c.scale(scale, scale); c.globalAlpha = alpha; c.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
-  c.closePath(); if (on) { const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#fff2b0'); g.addColorStop(1, '#ffb43a'); c.fillStyle = g; c.shadowColor = '#ffcf6b'; c.shadowBlur = 24; c.fill(); }
-  else { c.fillStyle = '#16293a'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#3c5870'; c.stroke(); } c.restore();
-}
 function flame(c, x, y, r) { c.fillStyle = '#ff9d3c'; c.beginPath(); c.moveTo(x, y - r); c.bezierCurveTo(x + r * .9, y - r * .2, x + r * .8, y + r * .9, x, y + r); c.bezierCurveTo(x - r * .8, y + r * .9, x - r * .9, y - r * .1, x - r * .2, y - r * .3); c.bezierCurveTo(x - r * .1, y - r * .6, x, y - r * .8, x, y - r); c.fill();
   c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + r * .45, y + r * .2, x + r * .4, y + r * .75, x, y + r * .8); c.bezierCurveTo(x - r * .4, y + r * .75, x - r * .4, y + r * .2, x, y); c.fill(); }
 
@@ -88,30 +82,59 @@ function earth(c, cx, cy, r, win, f, shield) {
 
 export function drawResult(c, s, h) {
   if (s.mode !== 'win' && s.mode !== 'lose') return false;
-  const f = resultKey(s), win = s.mode === 'win', t = Math.min(1, f / 14), ease = 1 - Math.pow(1 - t, 3);
-  const stars = win ? (s.shield >= 70 ? 3 : s.shield >= 35 ? 2 : 1) : 0;
-  c.save(); c.fillStyle = 'rgba(3,10,20,.9)'; c.beginPath(); c.roundRect(10, 10, 1420, 880, 32); c.fill(); c.textAlign = 'center'; h.text(c, 'S O L A R   D R I F T   /   V R', 720, 115, 35, '#a2eee1', 700);
-  earth(c, 380, 420, 190, win, f, s.shield);
-  // title (<=3 words)
-  c.textAlign = 'left'; c.shadowColor = win ? '#2dd4b0' : '#ff5a45'; c.shadowBlur = 22; h.text(c, win ? 'EARTH SAVED' : 'EARTH LOST', 650, 280, 86, win ? '#a1ffdd' : '#ff8c79', 900); c.shadowBlur = 0;
-  // stars (pop in one by one)
-  for (let i = 0; i < 3; i++) { const appear = 7 + i * 5, k = Math.max(0, Math.min(1, (f - appear) / 4)), pop = k < 1 ? 1 + .6 * Math.sin(k * Math.PI) : 1; star(c, 720 + i * 150, 395, 62, i < stars && f >= appear, pop * (f >= appear ? 1 : .9), 1); }
-  // score count-up + combo
-  const shown = Math.round(s.score * ease); h.text(c, String(shown), 650, 520, 76, '#ffde8c', 900); c.font = '900 76px system-ui,sans-serif'; const sw = c.measureText(String(Math.max(shown, s.score))).width;
-  h.text(c, 'PTS', 650 + sw + 16, 520, 30, '#c9a96a', 800);
-  if (s.score > 0 && s.score >= h.highScore && f > 14) { c.fillStyle = '#ffcf6b'; c.beginPath(); c.roundRect(1130, 470, 230, 56, 28); c.fill(); c.textAlign = 'center'; h.text(c, 'NEW BEST', 1245, 508, 30, '#3a2305', 900); c.textAlign = 'left'; }
-  flame(c, 678, 585, 26); h.text(c, '×' + s.best, 722, 602, 52, '#ffca79', 900);
-  // fact strip: one icon + <=3 words + speaker
-  if (fact && f >= 20) { const a = Math.min(1, (f - 20) / 6); c.globalAlpha = a;
-    c.fillStyle = '#0a2236e8'; c.beginPath(); c.roundRect(640, 630, 740, 100, 24); c.fill(); c.strokeStyle = '#3f7a96'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = '#10324b'; c.beginPath(); c.arc(710, 680, 42, 0, 7); c.fill(); ICON[fact.id](c, 710, 680, 33);
-    c.textAlign = 'left'; h.text(c, fact.cap, 770, 696, 44, '#eaffff', 800); c.globalAlpha = 1;
-    h.button('fact-say', 1274, 637, 96, 86, '', () => { say(fact, h.muted); }, false);
-    c.fillStyle = '#d9f6ff'; c.beginPath(); c.moveTo(1306, 668); c.lineTo(1320, 668); c.lineTo(1336, 654); c.lineTo(1336, 706); c.lineTo(1320, 692); c.lineTo(1306, 692); c.closePath(); c.fill();
-    c.strokeStyle = '#d9f6ff'; c.lineWidth = 4; c.lineCap = 'round'; for (const k of [1, 2]) { c.beginPath(); c.arc(1338, 680, 9 * k + 4, -.8, .8); c.stroke(); }
-    if (!spoken && f >= 26) { spoken = true; say(fact, h.muted); } }
-  // actions
-  h.button('retry', 640, 756, 480, 100, TH_ ? 'เล่นอีกครั้ง' : 'PLAY AGAIN', h.begin, true); h.button('home', 1140, 756, 240, 100, TH_ ? 'หน้าแรก' : 'MENU', h.home);
+  const U = globalThis.__sdUI, f = resultKey(s), win = s.mode === 'win', t = Math.min(1, f / 14), ease = 1 - Math.pow(1 - t, 3);
+  const specs = [
+    { id: 'retry', kind: 'primary', x: 600, y: 610, w: 390, h: 74, label: TH_ ? 'เล่นอีกครั้ง' : 'PLAY AGAIN', fn: h.begin },
+    { id: 'home', kind: 'secondary', x: 1006, y: 610, w: 220, h: 74, label: TH_ ? 'เปลี่ยนยาน' : 'SHIPS', fn: h.home },
+  ];
+  for (const b of specs) h.button(b.id, b.x, b.y, b.w, b.h, '', b.fn, false);
+  c.clearRect(0, 0, 1440, 900);
+  c.save();
+  if (U?.panel) U.panel(c, .90, { x: 170, y: 108, w: 1100, h: 610 });
+  else { c.fillStyle = 'rgba(4,12,22,.9)'; c.beginPath(); c.roundRect(170, 108, 1100, 610, 24); c.fill(); }
+  earth(c, 390, 410, 162, win, f, s.shield);
+  // title
+  c.textAlign = 'left'; c.shadowColor = win ? '#2dd4b0' : '#ff5a45'; c.shadowBlur = 20;
+  h.text(c, win ? (TH_ ? 'ปกป้องโลกสำเร็จ' : 'EARTH SAVED') : (TH_ ? 'ภารกิจล้มเหลว' : 'EARTH LOST'), 600, 196, TH_ ? 56 : 64, win ? '#a1ffdd' : '#ff8c79', 900);
+  c.shadowBlur = 0;
+  // mission summary: score + 6 stat cards (numbers count up)
+  const shown = Math.round(s.score * ease);
+  h.text(c, String(shown), 600, 282, 70, '#ffde8c', 900);
+  c.font = '900 70px system-ui,sans-serif'; const sw = c.measureText(String(Math.max(shown, s.score))).width;
+  h.text(c, TH_ ? 'คะแนน' : 'PTS', 600 + sw + 14, 282, 26, '#c9a96a', 800);
+  if (s.score > 0 && s.score >= h.highScore && f > 14) {
+    c.fillStyle = '#ffcf6b'; c.beginPath(); c.roundRect(1040, 238, 186, 46, 23); c.fill();
+    c.textAlign = 'center'; h.text(c, TH_ ? 'สถิติใหม่' : 'NEW BEST', 1133, 270, 23, '#3a2305', 900); c.textAlign = 'left';
+  }
+  const secs = Math.max(0, Math.round(s.clock || 0)), mm = Math.floor(secs / 60), ss = String(secs % 60).padStart(2, '0');
+  const stats = [
+    [TH_ ? 'เวลา' : 'TIME', mm + ':' + ss, '#d9f6ff'],
+    [TH_ ? 'ทำลายศัตรู' : 'DESTROYED', String(Math.round((s.kills || 0) * ease)), '#d9f6ff'],
+    [TH_ ? 'คอมโบสูงสุด' : 'BEST COMBO', '×' + Math.round((s.best || 0) * ease), '#ffca79'],
+    [TH_ ? 'ยานแม่' : 'MOTHERSHIPS', (s.bosses || 0) + ' / 3', '#c7b2ff'],
+    [TH_ ? 'ไอเทม' : 'ITEMS', String(Math.round((s.pickups || 0) * ease)), '#9ff5e6'],
+    [TH_ ? 'โล่โลก' : 'EARTH SHIELD', Math.round((win ? s.shield : 0) * ease) + '%', win && s.shield >= 50 ? '#8ff5e6' : '#ff9a85'],
+  ];
+  stats.forEach(([label, value, col], i) => {
+    const x = 600 + (i % 3) * 215, y = 318 + Math.floor(i / 3) * 92, a = Math.min(1, Math.max(0, (f - 3 - i * 1.5) / 5));
+    c.globalAlpha = a;
+    c.fillStyle = 'rgba(10,34,54,.86)'; c.beginPath(); c.roundRect(x, y, 196, 80, 16); c.fill();
+    c.strokeStyle = 'rgba(92,225,230,.28)'; c.lineWidth = 1.5; c.stroke();
+    h.text(c, label, x + 16, y + 28, 19, '#8fb4c6', 800);
+    h.text(c, value, x + 16, y + 65, 38, col, 900);
+    c.globalAlpha = 1;
+  });
+  // draw styled action buttons
+  for (const b of specs) if (U?.draw) U.draw(c, b, h.hover === b.id);
+  // one-line fact (icon + <=3 words), spoken once automatically unless muted
+  if (fact && f >= 16) {
+    const a = Math.min(1, (f - 16) / 6); c.globalAlpha = a;
+    c.fillStyle = 'rgba(10,34,54,.88)'; c.beginPath(); c.roundRect(600, 512, 626, 72, 18); c.fill();
+    c.strokeStyle = 'rgba(92,225,230,.38)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#10324b'; c.beginPath(); c.arc(646, 548, 27, 0, 7); c.fill(); ICON[fact.id](c, 646, 548, 21);
+    c.textAlign = 'left'; h.text(c, fact.cap, 690, 560, 32, '#eaffff', 800); c.globalAlpha = 1;
+    if (!spoken && f >= 24) { spoken = true; say(fact, h.muted); }
+  }
   c.restore(); return true;
 }
 globalThis.__sdResult = { drawResult, resultKey };

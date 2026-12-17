@@ -1,0 +1,101 @@
+[
+  {
+    "id": "interstellar",
+    "title": "Interstellar Space Travel",
+    "artist": "Lexin Music",
+    "phase": "menu",
+    "license": "Pixabay",
+    "source": "https://pixabay.com/music/main-title-interstellar-space-travel-141121/",
+    "download": null,
+    "file": "assets/music/interstellar.mp3",
+    "available": true
+  },
+  {
+    "id": "infinite",
+    "title": "Infinite Space",
+    "artist": "Clavier Music",
+    "phase": "difficulty",
+    "license": "Pixabay",
+    "source": "https://pixabay.com/music/main-title-infinite-space-255034/",
+    "download": null,
+    "file": "assets/music/infinite.mp3",
+    "available": true
+  },
+  {
+    "id": "ambient",
+    "title": "Space Cinematic Ambient Music",
+    "artist": "ViacheslavStarostin",
+    "phase": "menu",
+    "license": "Pixabay",
+    "source": "https://pixabay.com/music/modern-classical-space-cinematic-ambient-music-340845/",
+    "download": null,
+    "file": "assets/music/ambient.mp3",
+    "available": true
+  },
+  {
+    "id": "scifi",
+    "title": "Sci-Fi Battle Epic",
+    "artist": "Tunetank",
+    "phase": "combat",
+    "license": "Pixabay",
+    "source": "https://pixabay.com/music/build-up-scenes-sci-fi-battle-epic-349834/",
+    "download": null,
+    "file": "assets/music/scifi.mp3",
+    "available": true
+  },
+  {
+    "id": "space-war",
+    "title": "Space-War",
+    "artist": "Idan Kupferberg",
+    "phase": "combat",
+    "license": "Pixabay",
+    "source": "https://pixabay.com/music/main-title-idan-kupferberg-space-war-108526/",
+    "download": null,
+    "file": "assets/music/space-war.mp3",
+    "available": true
+  },
+  {
+    "id": "space-battle",
+    "title": "Space Battle",
+    "artist": "MintoDog",
+    "phase": "combat",
+    "license": "CC0 1.0",
+    "source": "https://opengameart.org/content/space-battle",
+    "download": "https://opengameart.org/sites/default/files/space_battle_bpm130.mp3",
+    "file": "assets/music/space-battle.mp3",
+    "available": true
+  },
+  {
+    "id": "aphelion",
+    "title": "Aphelion",
+    "artist": "Scott Buckley",
+    "phase": "boss",
+    "license": "CC BY 4.0",
+    "source": "https://www.scottbuckley.com.au/library/aphelion/",
+    "download": "https://www.scottbuckley.com.au/library/wp-content/uploads/2026/04/Aphelion.mp3",
+    "file": "assets/music/aphelion.mp3",
+    "available": true
+  },
+  {
+    "id": "titan",
+    "title": "Titan",
+    "artist": "Scott Buckley",
+    "phase": "win",
+    "license": "CC BY 4.0",
+    "source": "https://www.scottbuckley.com.au/library/titan/",
+    "download": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/06/sb_titan.mp3",
+    "file": "assets/music/titan.mp3",
+    "available": true
+  },
+  {
+    "id": "climb",
+    "title": "The Climb",
+    "artist": "Scott Buckley",
+    "phase": "lose",
+    "license": "CC BY 4.0",
+    "source": "https://www.scottbuckley.com.au/library/the-climb/",
+    "download": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/02/sb_theclimb.mp3",
+    "file": "assets/music/climb.mp3",
+    "available": true
+  }
+]

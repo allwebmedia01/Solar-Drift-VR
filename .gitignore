@@ -9,3 +9,9 @@
 *.apk
 .vs/
 __pycache__/
+
+/WebLive/assets/music/interstellar.mp3
+/WebLive/assets/music/infinite.mp3
+/WebLive/assets/music/ambient.mp3
+/WebLive/assets/music/scifi.mp3
+/WebLive/assets/music/space-war.mp3

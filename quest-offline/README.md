@@ -1,0 +1,3 @@
+# Solar Drift dual platform
+
+WebLive is the shared game source for desktop and Quest Browser immersive WebXR. The offline APK packages identical files and serves them only on loopback 127.0.0.1:8766. Select Enter VR in Quest Browser; no internet required for bundled assets. This is NOT a native OpenXR app. The separate legacy Unity APK is not Earth Defense feature-equivalent. Native OpenXR port requires gameplay, scene, input and UI parity tests before shipping. CI debug keys are regenerated per build; uninstall previous debug builds if signature differs. Test on Quest 3S for full 360 head tracking, both controllers, ship selection, combat, results, restart, and sustained 72 FPS. Do not merge or deploy without verifying asset availability.
