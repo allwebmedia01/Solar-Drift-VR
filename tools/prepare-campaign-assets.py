@@ -95,6 +95,12 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
         data=z.read(members[source+".ogg"])
         if not data.startswith(b"OggS"): raise SystemExit("Invalid OGG "+source)
         (audio_dir/(key+".ogg")).write_bytes(data)
-music=verified_download("https://opengameart.org/sites/default/files/8bit-spaceshooter.mp3","f8a232f6fc5a52d1ea85705447617a1d6132e63d993d63ad542c253f1b614b93",5*1024*1024)
-(audio_dir/"battle.mp3").write_bytes(music)
-print("V30 verified 13 CC0 Kenney samples and HydroGene arcade music")
+# V32 cinematic orchestral/electronic tracks (CC0, Vitalezzz).
+for local,source,digest in [
+    ("menu","outworld","1f7f99d3499ba918a95fe56488ead5add03331d603e17126279cbf9bcdb24d65"),
+    ("battle","joining_forces","aa28c585a15ffaed4fecf956636baf6e30fa36c9b78b71c70e4393120f85cea7"),
+    ("boss-music","eclipse_legion","ae533fd103cb2339dcc810801fcae7f43e2e87ceec23689cd3b1bc8f24b48f5d"),
+]:
+    data=verified_download("https://opengameart.org/sites/default/files/"+source+".mp3",digest,12*1024*1024)
+    (audio_dir/(local+".mp3")).write_bytes(data)
+print("V32 verified 13 CC0 Kenney samples and three Vitalezzz cinematic tracks")
