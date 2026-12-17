@@ -2,9 +2,9 @@
 export const WAVES=[
  {stage:1,count:5,hp:1,interval:2.4,speed:.55,kind:'meteor'},
  {stage:1,count:1,hp:8,interval:1,speed:.25,kind:'boss'},
- {stage:2,count:8,hp:2,interval:2.3,speed:.65,kind:'fleet'},
+ {stage:2,count:8,hp:2,interval:.95,speed:.65,kind:'fleet'},
  {stage:2,count:1,hp:13,interval:1,speed:.27,kind:'boss'},
- {stage:3,count:10,hp:3,interval:2.0,speed:.72,kind:'fleet'},
+ {stage:3,count:10,hp:3,interval:.82,speed:.72,kind:'fleet'},
  {stage:3,count:1,hp:20,interval:1,speed:.29,kind:'boss'}
 ];
 export const STAGES=['FIRST CONTACT','ORBITAL ASSAULT','MOTHERSHIP'];
