@@ -78,29 +78,4 @@ for name,url,limit_mb in extras:
     dest.write_bytes(data)
     print("V29 verified GLB",name,len(data),hashlib.sha256(data).hexdigest())
 
-# V30: CC0 audio from the original authors' OpenGameArt uploads.
-import io, zipfile
-audio_dir=root/"assets"/"arcade"
-audio_dir.mkdir(parents=True,exist_ok=True)
-def verified_download(url,digest,limit):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"SolarDrift-Educational-Exhibit/1.0"}),timeout=90) as r:
-        data=r.read(limit+1)
-    if len(data)>limit or hashlib.sha256(data).hexdigest()!=digest: raise SystemExit("Audio/asset checksum mismatch: "+url)
-    return data
-archive=verified_download("https://opengameart.org/sites/default/files/sci-fi_sounds.zip","119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",12*1024*1024)
-mapping={"laser":"laserSmall_000","plasma":"laserLarge_001","ion":"laserLarge_004","emp":"forceField_002","hit":"impactMetal_001","destroy":"explosionCrunch_002","impact":"lowFrequency_explosion_000","boss":"spaceEngineLarge_001","start":"computerNoise_000","pickup":"laserRetro_002","combo":"laserRetro_004","clear":"forceField_004","lose":"lowFrequency_explosion_001"}
-with zipfile.ZipFile(io.BytesIO(archive)) as z:
-    members={pathlib.PurePosixPath(n).name:n for n in z.namelist()}
-    for key,source in mapping.items():
-        data=z.read(members[source+".ogg"])
-        if not data.startswith(b"OggS"): raise SystemExit("Invalid OGG "+source)
-        (audio_dir/(key+".ogg")).write_bytes(data)
-# V32 cinematic orchestral/electronic tracks (CC0, Vitalezzz).
-for local,source,digest in [
-    ("menu","outworld","1f7f99d3499ba918a95fe56488ead5add03331d603e17126279cbf9bcdb24d65"),
-    ("battle","joining_forces","aa28c585a15ffaed4fecf956636baf6e30fa36c9b78b71c70e4393120f85cea7"),
-    ("boss-music","eclipse_legion","ae533fd103cb2339dcc810801fcae7f43e2e87ceec23689cd3b1bc8f24b48f5d"),
-]:
-    data=verified_download("https://opengameart.org/sites/default/files/"+source+".mp3",digest,12*1024*1024)
-    (audio_dir/(local+".mp3")).write_bytes(data)
-print("V32 verified 13 CC0 Kenney samples and three Vitalezzz cinematic tracks")
+# V33 uses original procedural audio buffers; no audio downloads required.
