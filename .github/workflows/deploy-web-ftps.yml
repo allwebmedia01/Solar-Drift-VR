@@ -37,7 +37,7 @@ jobs:
       - name: Syntax and browser smoke tests
         run: |
           set -eu
-          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js WebLive/hands.js WebLive/observatory-visuals.js WebLive/rescue-system.js WebLive/earth-defense.js WebLive/defense-rules.js WebLive/earth-defense-campaign.js WebLive/campaign-rules.js WebLive/campaign-cockpit.js WebLive/fleet-spectacle.js; do
+          for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js WebLive/hands.js WebLive/observatory-visuals.js WebLive/rescue-system.js WebLive/earth-defense.js WebLive/defense-rules.js WebLive/earth-defense-campaign.js WebLive/campaign-rules.js WebLive/campaign-cockpit.js WebLive/fleet-spectacle.js WebLive/cinematic-warfare.js; do
             node --check --input-type=module < "$file"
           done
           node tools/test-web-v12.cjs
@@ -58,7 +58,7 @@ jobs:
       - name: Validate website
         run: |
           set -eu
-          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js hands.js hands.css hands.html observatory-visuals.js rescue-system.js earth-defense.js defense-rules.js defense-models.json earth-defense-campaign.js campaign-rules.js campaign-models.json cockpit-models.json campaign-cockpit.js fleet-spectacle.js assets/campaign/interceptor.glb assets/campaign/mothership.glb earth-defense-classic.html; do
+          for file in index.html true-scale.js true-scale.css xr-flight.js orbit-model.js arcade.html vendor/three.module.js hands.js hands.css hands.html observatory-visuals.js rescue-system.js earth-defense.js defense-rules.js defense-models.json earth-defense-campaign.js campaign-rules.js campaign-models.json cockpit-models.json campaign-cockpit.js fleet-spectacle.js cinematic-warfare.js assets/campaign/interceptor.glb assets/campaign/mothership.glb earth-defense-classic.html; do
             test -s "WebLive/$file"
           done
           for file in WebLive/true-scale.js WebLive/xr-flight.js WebLive/orbit-model.js WebLive/preview.js; do
@@ -112,7 +112,7 @@ jobs:
                   raise SystemExit(f'Upload failed: {rel} (curl exit {result.returncode})')
               print(f'Uploaded {rel}', flush=True)
           base = 'https://media.allwebgroup.com/solar-drift-vr/'
-          for rel in ('index.html', 'hands.html', 'hands.js', 'hands.css', 'observatory-visuals.js', 'rescue-system.js', 'earth-defense.js', 'defense-rules.js', 'defense-models.json', 'earth-defense-campaign.js', 'campaign-rules.js', 'campaign-models.json', 'cockpit-models.json', 'campaign-cockpit.js', 'fleet-spectacle.js', 'assets/campaign/interceptor.glb', 'assets/campaign/mothership.glb', 'earth-defense-classic.html', 'true-scale.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
+          for rel in ('index.html', 'hands.html', 'hands.js', 'hands.css', 'observatory-visuals.js', 'rescue-system.js', 'earth-defense.js', 'defense-rules.js', 'defense-models.json', 'earth-defense-campaign.js', 'campaign-rules.js', 'campaign-models.json', 'cockpit-models.json', 'campaign-cockpit.js', 'fleet-spectacle.js', 'cinematic-warfare.js', 'assets/campaign/interceptor.glb', 'assets/campaign/mothership.glb', 'earth-defense-classic.html', 'true-scale.html', 'true-scale.js', 'true-scale.css', 'xr-flight.js'):
               expected = hashlib.sha256((root / rel).read_bytes()).digest()
               for attempt in range(3):
                   try:
