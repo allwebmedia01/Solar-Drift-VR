@@ -41,3 +41,7 @@
 - [DONE] Codex → Antigravity | `WebLive/earth-defense-campaign.js`, `WebLive/assets/audio/vo/1.mp3` | จัดคิวให้ VO 1 ต้อนรับที่หน้าแรกเมื่อผู้เล่นแตะ/คลิกครั้งแรก (รองรับ VR); VO แนะนำวิธีเล่นตามต่อเมื่อเริ่มภารกิจ | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP
 
 - [DONE] Codex → Antigravity | `WebLive/result-screen.js`, `earth-defense-campaign.js`, `cinematic-warfare.js` | ปิดเสียงบรรยายอังกฤษที่เป็น TTS สำเร็จรูป (คง VO ไฟล์ที่ผู้ใช้เจนและเสียงไทยไว้); เอายานตกแต่งรอบโลก/ยานขนส่ง/ป้อมปืนออก คง ISS และวงแหวนสถานีซ่อมไว้ | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP
+
+- [DONE] Codex → Antigravity | `WebLive/sd-ships.js`, `earth-defense-campaign.js`, `index.html` | เอาปุ่มเปลี่ยนห้องยาน/เสียงออกจากหน้าเลือกยานและเลือกระดับ; แปลคำอธิบาย ประเภทปืน ค่าสถานะ และปุ่มเริ่มภารกิจเป็นไทย (ชื่อเกม/ชื่อยานคงเดิม) | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP
+
+- [DONE] Codex → Antigravity | `WebLive/result-screen.js`, `WebLive/index.html` | ออกแบบการ์ดสรุปผลใหม่ให้คะแนนและสถิติอยู่กึ่งกลางเป็นกริด; เอาภาพโลกในแผงออก; ใช้ภาษาไทยเป็นค่าเริ่มต้น | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP

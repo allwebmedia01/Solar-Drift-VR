@@ -38,10 +38,9 @@ globalThis.__sdHangar = {
   picked: false,
   draw(c, h) {
     const U = globalThis.__sdUI; if (!U?.screen) return false;
-    const ships = h.SHIPS, cur = ships[h.index] || ships[0]; if (!cur || !cur.stats) return false; const col = hex(cur.color), th = U.LANG === 'th', d = DEF[cur.id];
+    const ships = h.SHIPS, cur = ships[h.index] || ships[0]; if (!cur || !cur.stats) return false; const col = hex(cur.color), th = new URLSearchParams(location.search).get('lang') !== 'en', d = DEF[cur.id];
     const specs = ships.map((s, j) => ({ id: 'ship-' + j, kind: 'card', on: j === h.index, color: hex(s.color), x: 185 + j * 218, y: 486, w: 204, h: 84, fn: () => h.pick(j), ship: s }));
-    if (h.skinCycle) specs.push({ id: 'cockpit-skin', kind: 'ghost', x: 830, y: 126, w: 204, h: 48, r: 12, label: U.T('COCKPIT') + ' ' + (h.skinIndex + 1) + '/5', fn: h.skinCycle });
-    specs.push({ id: 'launch', kind: 'primary', x: 510, y: 590, w: 420, h: 74, label: h.ready === false ? U.T('LOADING') : U.T('LAUNCH'), fn: h.launch });
+    specs.push({ id: 'launch', kind: 'primary', x: 510, y: 590, w: 420, h: 74, label: h.ready === false ? 'กำลังโหลด…' : 'เริ่มภารกิจ', fn: h.launch });
     for (const b of specs) h.button(b.id, b.x, b.y, b.w, b.h, '', b.fn, false);
     c.clearRect(0, 0, 1440, 900);
     const shade = c.createLinearGradient(180, 0, 790, 0); shade.addColorStop(0, 'rgba(4,13,24,.82)'); shade.addColorStop(.78, 'rgba(4,13,24,.45)'); shade.addColorStop(1, 'rgba(4,13,24,0)');
@@ -52,12 +51,12 @@ globalThis.__sdHangar = {
     // weapon badge + pictogram
     c.fillStyle = 'rgba(92,225,230,.12)'; c.beginPath(); c.roundRect(206, 244, 232, 34, 9); c.fill();
     c.strokeStyle = col; c.lineWidth = 1.5; c.stroke();
-    U.txt(c, d.fireName, 222, 267, 17, col, 800, 'left', 2);
+    const weaponTh = { LASER: 'เลเซอร์', BLASTER: 'บลาสเตอร์', CANNON: 'ปืนใหญ่', SCATTER: 'ปืนกระจาย', RAILGUN: 'ปืนรางแม่เหล็ก' }; U.txt(c, th ? weaponTh[d.fireName] : d.fireName, 222, 267, 17, col, 800, 'left', 2);
     c.save(); c.translate(384, 261); c.scale(.48, .48); c.strokeStyle = col; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); ICON[cur.fire]?.(c, 0, 0); c.stroke(); c.restore();
     U.txt(c, th ? d.roleTh : d.role, 206, 306, 22, U.C.text, 500, 'left', 0);
-    bar(c, h, U, 206, 332, 'POWER', cur.stats[0], '#FF9A5C');
-    bar(c, h, U, 206, 364, 'SPEED', cur.stats[1], '#5CCBFF');
-    bar(c, h, U, 206, 396, 'ARMOR', cur.stats[2], '#7DF0B8');
+    bar(c, h, U, 206, 332, th ? 'พลังโจมตี' : 'POWER', cur.stats[0], '#FF9A5C');
+    bar(c, h, U, 206, 364, th ? 'ความเร็ว' : 'SPEED', cur.stats[1], '#5CCBFF');
+    bar(c, h, U, 206, 396, th ? 'เกราะ' : 'ARMOR', cur.stats[2], '#7DF0B8');
     if (document.documentElement.dataset.xr === '1') {
       U.txt(c, th ? 'VR: ชี้ + Trigger ยิง · จอยซ้าย/กำมือซ้าย บิน · B/Y พักเกม' : 'VR: AIM + TRIGGER FIRE · LEFT STICK / GRIP FLY · B/Y PAUSE', 720, 468, 17, U.C.accent, 700, 'center', 2);
     }
