@@ -6,6 +6,7 @@
 //  - Extra AI wingmen (up to 3), glowing crystals with pillars/labels, big pickup call-outs.
 // Driven by the game loop hook __sdTick (works in VR too). Disable with ?wow=off.
 import * as THREE from 'three';
+import { tumble, rumble } from './sd-meteors.js';
 if (new URLSearchParams(location.search).get('wow') !== 'off') {
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const S = () => globalThis.__solarDrift;
@@ -31,14 +32,16 @@ const FORM = {    // [side, up, back] per slot
 };
 const PATTERNS = ['straight', 'weave', 'spiral', 'swoop', 'dive'];
 const SECTORS = [125, 132, 140, 148];             // degrees around Earth measured from the player's side: 125-150 = beyond Earth, flanking, inside the camera's field of view
-const FAR = 36;                                   // spawn distance above Earth's surface
+const FAR = 240;                                   // spawn distance above Earth's surface: meteors are seen coming from far away
+const STAGE_SIZE = { 1: .8, 2: 1.05, 3: 1.35 };   // rocks get bigger every stage (counts already grow 5 -> 7/8 -> 9/10)
+const ROCK = { scout: 'CHONDRITE', fighter: 'CHONDRITE', saucer: 'IRON-NICKEL', heavy: 'ASTEROID' };   // stony ~86% of falls, iron ~5%
 let squadKey = '', squad = null, lastAz = 0, squadNo = 0;
 const pending = [], seen = new WeakSet();
 
 globalThis.__sdIncoming = { pos(idx, boss, center, radius) {
   if (boss) {   // bosses also arrive from far away, on a flank, and then HUNT THE PLAYER
     const sgn = Math.random() < .5 ? -1 : 1, az = sgn * (132 + Math.random() * 12) * Math.PI / 180, el = (Math.random() - .5) * .5;
-    const d = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); squadKey = ''; squadAlert((sgn < 0 ? 'LEFT' : 'RIGHT'), 1, 'BOSS HUNTER');
+    const d = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); squadKey = ''; squadAlert((sgn < 0 ? 'LEFT' : 'RIGHT'), 1, 'BOSS HUNTER'); rumble({ pan: sgn * .8, mass: 3, dur: 7, gain: .85 });
     return center.clone().addScaledVector(d, radius + FAR + 8);
   }
   const A = S(), st = A.game.state, wv = A.game.waves[Math.max(0, st.wave - 1)] || { count: 5 };
@@ -52,7 +55,7 @@ globalThis.__sdIncoming = { pos(idx, boss, center, radius) {
     const comp = (SQUADS[st.stage] || SQUADS[3])[squadNo % 2];
     squad = { d, form, pattern, dir: Math.random() < .5 ? -1 : 1, phase: Math.random() * 6, comp, size, born: performance.now() };
     const where = (deg < 0 ? 'LEFT' : 'RIGHT') + (elDeg > 14 ? ' · HIGH' : elDeg < -14 ? ' · LOW' : '');
-    squadAlert(where, size, pattern);
+    squadAlert(where, size, pattern); rumble({ pan: Math.sign(deg) * .75, mass: STAGE_SIZE[st.stage] * 1.6, dur: 5.5, gain: .42 + size * .05 });
   }
   const f = FORM[squad.form][Math.min(slot, 4)], side = V().crossVectors(V(0, 1, 0), squad.d).normalize(), up = V().crossVectors(squad.d, side).normalize();
   const p = center.clone().addScaledVector(squad.d, radius + FAR).addScaledVector(side, f[0]).addScaledVector(up, f[1]).addScaledVector(squad.d, f[2]);
@@ -101,7 +104,7 @@ const sq = document.createElement('div'); sq.id = 'aw-squad';
 document.body.append(cv, toast, flash, sq);
 const TH = new URLSearchParams(location.search).get('lang') === 'th';
 function announce(title, sub, hex) { toast.style.setProperty('--c', hex); flash.style.setProperty('--c', hex); toast.innerHTML = title + (sub ? '<small>' + sub + '</small>' : ''); for (const el of [toast, flash]) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
-function squadAlert(where, n, pattern) { sq.textContent = '⚠ INCOMING SQUAD · ' + where + ' · ' + n + ' SHIPS · ' + pattern.toUpperCase(); sq.classList.remove('on'); void sq.offsetWidth; sq.classList.add('on'); }
+function squadAlert(where, n, pattern) { sq.textContent = '☄ INCOMING METEORS · ' + where + ' · ' + n + (n === 1 ? ' ROCK · ' : ' ROCKS · ') + pattern.toUpperCase(); sq.classList.remove('on'); void sq.offsetWidth; sq.classList.add('on'); }
 
 // ======================= sprites / pickups =======================
 function glowTex(hex) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), col = '#' + new THREE.Color(hex).getHexString(); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.18, col); r.addColorStop(.5, col + '55'); r.addColorStop(1, col + '00'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -164,7 +167,7 @@ function usePower(type) {
 // ======================= enemy configuration + flight =======================
 function configure(e, info) {
   const A = S(), C = CLASS[info.type]; if (!C) return;
-  const o0 = e.radius / .64;          // game's size for this ship
+  const o0 = e.radius / .64 * (STAGE_SIZE[A.game.state.stage] || 1);          // game's size for this rock, grown by stage
   e.sd = { type: info.type, squad: info.squad, born: performance.now() / 1000, off: V(), cssColor: C.css };
   if (info.type === 'scout') e.maxHP = e.hp = 1; else if (info.type === 'heavy') e.maxHP = e.hp = Math.max(3, e.hp * 3);
   e.speed *= C.spd; e.radius = o0 * C.size * .64; e.marker.scale.setScalar(o0 * C.size * 1.12); e.marker.material.color.setHex(C.color);
@@ -173,18 +176,50 @@ function configure(e, info) {
     for (const c of [...e.visual.children]) c.visible = false;
     for (const c of tpl.children) { const k = c.clone(true); e.visual.add(k); }
     e.visual.scale.copy(tpl.scale).multiplyScalar(o0 * C.size);
-    if (info.type === 'heavy') e.visual.traverse(m => { if (m.isMesh && m.visible !== false) { m.material = [].concat(m.material).map(x => { const y = x.clone(); y.color?.multiply(new THREE.Color(.85, .6, 1)); return y; })[0]; } });
+    if (info.type === 'heavy' && !tpl.userData.meteor) e.visual.traverse(m => { if (m.isMesh && m.visible !== false) { m.material = [].concat(m.material).map(x => { const y = x.clone(); y.color?.multiply(new THREE.Color(.85, .6, 1)); return y; })[0]; } });
   }
+  e.sd.trail = []; e.visual?.traverse(o => { if (o.isSprite && o.parent?.userData.trail) { o.material = o.material.clone(); o.userData.base = o.material.opacity; e.sd.trail.push(o); } });
+  makePath(e, C);
   const halo = new THREE.Sprite(sprMat(glowFor(C.color), { opacity: .55 })); halo.scale.setScalar(o0 * C.size * 1.9); e.root.add(halo); e.sd.halo = halo;
   if (e.maxHP > 1) { // hp bar
     const mk = (col, o) => new THREE.Sprite(new THREE.SpriteMaterial({ color: col, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: o })); const bg = mk(0x000000, .6), fg = mk(C.color, .95);
     const w = o0 * C.size * .85; bg.scale.set(w, w * .09, 1); fg.center.set(0, .5); bg.renderOrder = 998; fg.renderOrder = 999; const y = o0 * C.size * .7; bg.position.y = y; fg.position.set(-w / 2, y, 0); e.root.add(bg, fg); e.sd.bar = { fg, w, h: w * .09 };
   }
 }
+// thin path line: from the rock to its impact point on Earth, fading toward Earth; plus a small ring where it will land
+const paths = new Map(), ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 24, 0, 6.2832); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(32, 32, 8, 0, 6.2832); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+function makePath(e, C) {
+  const A = S(), geo = new THREE.BufferGeometry(), col = new THREE.Color(C.color); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([col.r, col.g, col.b, 0, 0, 0]), 3));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); line.frustumCulled = false; line.renderOrder = 5;
+  const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: C.color, transparent: true, opacity: .8, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })); ring.scale.setScalar(2.2);
+  A.scene.add(line, ring); paths.set(e, { line, ring });
+}
+function updatePath(e, inward, A) {
+  const P = paths.get(e); if (!P) return; const dd = e.sd.dd, a = P.line.geometry.attributes.position, hit = A.center.clone().addScaledVector(inward, -A.radius * 1.01);   // inward points rock -> center; surface point faces the rock
+  a.setXYZ(0, ...e.root.position.toArray()); a.setXYZ(1, ...hit.toArray()); a.needsUpdate = true;
+  const show = dd > 7; P.line.visible = P.ring.visible = show; P.ring.position.copy(hit).addScaledVector(inward, -.15); P.ring.scale.setScalar(2.2 * (1 + (1 - clamp(dd / FAR, 0, 1)) * .8) * (1 + Math.sin(performance.now() / 180) * .06));
+}
+function cleanPaths(A) { for (const [e, P] of paths) if (globalThis.__sdExplore) P.line.visible = P.ring.visible = false; else if (!A.enemies.includes(e) || S().game.state.mode !== 'play') { A.scene.remove(P.line, P.ring); P.line.geometry.dispose(); paths.delete(e); } }
+// thin distance tracks (HUD, top-left): one hairline per rock, dot = how far it has travelled, label = rock type + seconds to impact
+function drawTracks(A, g, t) {
+  if (globalThis.__sdExplore) return; const list = A.enemies.filter(e => e.sd && e.sd.dd !== undefined && !e.projectile && !e.training).sort((a, b) => a.sd.dd - b.sd.dd).slice(0, 7); if (!list.length) return;
+  const x0 = 150, w = 160, y0 = 124, rowH = 15; g.save(); g.font = '600 9.5px system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(190,225,240,.75)'; g.fillText('METEOR PATH · TIME TO IMPACT', x0, y0 - 12);
+  list.forEach((e, i) => {
+    const s = e.sd, y = y0 + i * rowH, prog = clamp(1 - s.dd / (FAR + A.radius * .2), 0, 1), v = Math.max(s.v || 0, .5), eta = Math.max(0, (s.dd - 1) / v), col = s.cssColor;
+    g.strokeStyle = 'rgba(160,200,220,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y + .5); g.lineTo(x0 + w, y + .5); g.stroke();                  // full journey
+    g.strokeStyle = col; g.globalAlpha = .9; g.beginPath(); g.moveTo(x0, y + .5); g.lineTo(x0 + w * prog, y + .5); g.stroke(); g.globalAlpha = 1;              // travelled
+    g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 6; g.beginPath(); g.arc(x0 + w * prog, y + .5, 2.6, 0, 6.2832); g.fill(); g.shadowBlur = 0;     // the rock
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x0 + w + .5, y - 4); g.lineTo(x0 + w + .5, y + 5); g.stroke();                               // Earth
+    g.fillStyle = eta < 4 ? '#ff8a7a' : 'rgba(215,240,250,.9)'; g.textAlign = 'left'; g.fillText(eta.toFixed(1) + ' s', x0 + w + 8, y); g.fillStyle = col; g.textAlign = 'right'; g.fillText(ROCK[s.type] || '', x0 - 6, y);
+  }); g.restore();
+}
 function flight(e, dt, t, A) {
   const s = e.sd; if (!s || e.stunned > 0 || e.projectile) return;
+  if (e.visual) tumble(e.visual, dt, t);
   const toC = A.center.clone().sub(e.root.position), dist = toC.length(), dd = dist - A.radius, inward = toC.divideScalar(dist || 1);
-  const far = clamp((dd - 18) / 26, 0, 1); if (far > 0) e.root.position.addScaledVector(inward, dt * e.speed * 2.0 * far);        // fast approach from far away, slows near Earth
+  const far = clamp((dd - 18) / 26, 0, 1); if (far > 0) e.root.position.addScaledVector(inward, dt * e.speed * (2.0 + 8 * clamp((dd - 40) / 190, 0, 1)) * far);   // hurtles in from far away, slows near Earth        // fast approach from far away, slows near Earth
   const sq = s.squad, age = t - s.born, g = clamp((dd - 4) / FAR, 0, 1), fade = clamp((dd - 7) / 16, 0, 1);
   const side = V().crossVectors(V(0, 1, 0), inward); if (side.lengthSq() < .01) side.set(1, 0, 0); side.normalize(); const up = V().crossVectors(inward, side).normalize();
   const off = V();
@@ -196,6 +231,9 @@ function flight(e, dt, t, A) {
   }
   e.root.position.add(off.clone().sub(s.off)); s.off.copy(off);
   s.halo.material.opacity = .45 + Math.sin(t * 4 + sq.phase) * .12;
+  const heat = .16 + .84 * clamp(1 - (dd - 6) / 46, 0, 1);   // real meteors only glow once they hit the upper atmosphere: faint dust tail in deep space, fireball near Earth
+  for (const sp of s.trail) sp.material.opacity = sp.userData.base * heat;
+  s.dd = dd; s.v = s.v === undefined ? 0 : s.v + ((s.prevDd - dd) / Math.max(dt, 1e-3) - s.v) * .08; s.prevDd = dd; updatePath(e, inward, A);
   if (s.bar) { const r = clamp(e.hp / e.maxHP, 0, 1); s.bar.fg.scale.set(Math.max(.001, s.bar.w * r), s.bar.h, 1); }
 }
 
@@ -216,12 +254,13 @@ function supply(A, st, first) {
 function hunt(e, dt, t, A) {
   const s = e.sd2, rigP = A.rig.position, off = e.root.position.clone().sub(rigP), d = off.length(), out = off.clone().divideScalar(d || 1);
   const tangent = V().crossVectors(V(0, 1, 0), out).normalize();
+  if (e.visual) tumble(e.visual, dt, t);
   if (e.stunned > 0) return;
   if (s.state === 'approach') { e.speed = d > 30 ? 7 : d > 17 ? 2.2 : .02; if (d <= 17) { s.state = 'orbit'; s.next = t + 5; } }
   else if (s.state === 'orbit') {
     e.speed = .02; e.root.position.addScaledVector(tangent, dt * 2.4 * s.dir); e.root.position.y += Math.sin(t * .9) * dt * .8;
     if (d < 13) e.root.position.addScaledVector(out, (13 - d) * dt * 1.5); else if (d > 17) e.root.position.addScaledVector(out, -(d - 17) * dt * 1.2);
-    if (t > s.next && A.game.state.mode === 'play') { s.state = 'telegraph'; s.until = t + 1.3; announce('WARNING', TH ? 'บอสกำลังพุ่งชนคุณ!' : 'Boss is charging at you!', '#ff4a55'); }
+    if (t > s.next && A.game.state.mode === 'play') { s.state = 'telegraph'; s.until = t + 1.3; announce('WARNING', TH ? 'บอสกำลังพุ่งชนคุณ!' : 'Boss is charging at you!', '#ff4a55'); A.vo?.play('bossCharge',{key:'boss-charge',priority:2}); }
   } else if (s.state === 'telegraph') {                     // shudder + glow, then dash
     e.root.position.addScaledVector(out, Math.sin(t * 60) * dt * 3); e.speed = .02;
     if (t > s.until) { s.state = 'dash'; s.until = t + 3; }
@@ -247,7 +286,7 @@ function mkWing(i) {
   return { root, line, until: 0, last: 0, born: performance.now(), slot: i };
 }
 const slots = [V(-1.7, .8, -1.3), V(0, 1.7, -2.2), V(.2, -1.1, -1.9)];
-let lastLevel = 1, prevPickups = [], lastT = performance.now() / 1000;
+let lastLevel = 1, prevPickups = [], lastT = performance.now() / 1000, lastImpactVo = -Infinity;
 
 // ======================= main per-frame tick =======================
 globalThis.__sdTick = function () {
@@ -260,7 +299,9 @@ globalThis.__sdTick = function () {
   }
   while (pending.length && now - pending[0].at > 4000) pending.shift();
   if (st.mode !== 'play') { pending.length = 0; squadKey = ''; squadNo = 0; lastAz = 0; for (const p of mine) A.scene.remove(p.root); mine.length = 0; }
+  cleanPaths(A);
   for (const e of A.enemies) { if (e.sd) flight(e, dt, t, A); else if (e.chase) hunt(e, dt, t, A); }
+  const imminent=A.enemies.filter(e=>e.sd&&e.sd.dd!==undefined&&!e.projectile).map(e=>({e,eta:Math.max(0,(e.sd.dd-1)/Math.max(e.sd.v||.5,.5))})).sort((a,b)=>a.eta-b.eta)[0];if(st.mode==='play'&&imminent?.eta<=5&&now-lastImpactVo>12000){lastImpactVo=now;A.vo?.play('impactImminent',{key:'meteor-impact-warning',priority:2})}
   // game pickups: dress + animate + collection detection
   const live = new Set(A.pickups);
   for (const p of A.pickups) { if (!p._wow) dress(p); animPickup(p, t); }
@@ -293,7 +334,7 @@ globalThis.__sdTick = function () {
   // off-screen arrows, coloured by ship class
   const W = cv.width = innerWidth, H = cv.height = innerHeight, g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
   if (xr || st.mode !== 'play') return;
-  const v = V(), cx = W / 2, cy = H / 2; itemArrows(A, g, cx, cy, W, H, t);
+  const v = V(), cx = W / 2, cy = H / 2; itemArrows(A, g, cx, cy, W, H, t); /* top-left METEOR PATH panel removed: drawTracks(A, g, t); */
   for (const e of A.enemies) {
     if (e.training || e.projectile) continue;
     v.copy(e.root.position).project(A.camera); let x = v.x, y = v.y; const behind = v.z > 1; if (behind) { x = -x; y = -y; }

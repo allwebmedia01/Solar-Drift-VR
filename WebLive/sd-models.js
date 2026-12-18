@@ -3,6 +3,7 @@
 // Disable with ?models=classic. If a GLB fails to load, the original model for that name is kept.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { makeMeteorTemplates } from './sd-meteors.js';
 if (new URLSearchParams(location.search).get('models') !== 'classic') {
   // game template name -> our GLB (normalised to max dimension 1 like the game's own templates)
   const MAP = { 'meteor-detailed': 'asteroid', 'craft-racer': 'player_ship' };   // only names that are never friendly/decor elsewhere. Enemy ships are swapped per squad class by arcade-wow.js via __sdModels.
@@ -23,5 +24,7 @@ if (new URLSearchParams(location.search).get('models') !== 'classic') {
     }
   }
   function applyEnv() { for (const g of Object.values(ours)) g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && reflection) { m.envMap = reflection; m.envMapIntensity = .8; m.needsUpdate = true; } }); }
-  ready.then(list => { for (const r of list) if (r) { ours[r[0]] = r[1]; globalThis.__sdModels[r[0]] = r[1]; } let tries = 0; const t = setInterval(() => { const T = globalThis.__solarDrift?.templates; if (T) { clearInterval(t); install(T); console.info('sd-models: installed', Object.keys(ours).length, 'models'); } else if (++tries > 400) clearInterval(t); }, 50); });
+  ready.then(list => { for (const r of list) if (r) { ours[r[0]] = r[1]; globalThis.__sdModels[r[0]] = r[1]; }
+    if (new URLSearchParams(location.search).get('enemy') !== 'ships') try { Object.assign(globalThis.__sdModels, makeMeteorTemplates()); } catch (e) { console.warn('sd-meteors failed, keeping ships', e); }   // enemies are meteors (?enemy=ships restores the ships)
+    let tries = 0; const t = setInterval(() => { const T = globalThis.__solarDrift?.templates; if (T) { clearInterval(t); install(T); console.info('sd-models: installed', Object.keys(ours).length, 'models'); } else if (++tries > 400) clearInterval(t); }, 50); });
 }
