@@ -35,3 +35,9 @@
 - [DONE] Codex → Antigravity | `WebLive/assets/audio/vo/15.mp3`–`22.mp3`, `arcade-vo.js`, `earth-defense-campaign.js`, `arcade-wow.js`, `lock-on.js` | เพิ่ม VO 15–22 สำหรับเตือนแรงโน้มถ่วง/ชั้นบรรยากาศ/อุกกาบาตใกล้ชน/บอส/ซ่อมยาน และแนะนำระบบล็อคเป้า (เล็ง, หลายเป้า, ล็อคสำเร็จ) | ตรวจ syntax JavaScript แล้ว; ยังไม่ได้ build หรือ upload FTP ตามที่ผู้ใช้กำชับ
 
 - [DONE] Codex → Antigravity | `WebLive/solar-flight.js` | ขยาย Solar Cruise ให้บินอิสระพ้นดาวเนปจูนได้ไกลขึ้น: เพิ่มเพดานความเร็ว 1,300→12,000×, ขยายระยะมองเห็นและเพดานบิน, เพิ่มดาวฉากระยะไกลเป็นจุดอ้างอิง | ตรวจ syntax แล้ว; ยังไม่ได้ build หรืออัปโหลด
+
+- [DONE] Codex → Antigravity | `WebLive/assets/audio/vo/1.mp3` | แทน VO 1 เดิมด้วยไฟล์ใหม่จาก `D:\Downloads\VO VR solar drift2\1.mp3` (เวอร์ชันต้อนรับที่พูดชื่อ Solar Drift VR และชื่อศูนย์) | คัดลอกไฟล์แล้ว; ยังไม่ได้ build หรือ upload FTP
+
+- [DONE] Codex → Antigravity | `WebLive/earth-defense-campaign.js`, `WebLive/assets/audio/vo/1.mp3` | จัดคิวให้ VO 1 ต้อนรับที่หน้าแรกเมื่อผู้เล่นแตะ/คลิกครั้งแรก (รองรับ VR); VO แนะนำวิธีเล่นตามต่อเมื่อเริ่มภารกิจ | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP
+
+- [DONE] Codex → Antigravity | `WebLive/result-screen.js`, `earth-defense-campaign.js`, `cinematic-warfare.js` | ปิดเสียงบรรยายอังกฤษที่เป็น TTS สำเร็จรูป (คง VO ไฟล์ที่ผู้ใช้เจนและเสียงไทยไว้); เอายานตกแต่งรอบโลก/ยานขนส่ง/ป้อมปืนออก คง ISS และวงแหวนสถานีซ่อมไว้ | ตรวจ syntax แล้ว; ยังไม่ได้ build หรือ upload FTP
