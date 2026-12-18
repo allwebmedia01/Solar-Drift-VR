@@ -122,7 +122,8 @@ function startJump(idx, home = false) {
   dist = from.distanceTo(to); jump = { t0: performance.now() / 1000, dur: clamp(Math.log10(Math.max(dist, 10)) * 1.7, 1.8, 8.5), from, idx, home, v0: v, dist }; if (dist > 400) rumble({ mass: 3, dur: jump.dur + 1, gain: .7, pan: 0 });
 }
 addEventListener('keydown', e => {
-  if (e.repeat || !built) return; const k = e.code;
+  if (e.repeat) return; const k = e.code;
+  if (!built) { if (k !== 'KeyO' || S()?.xr?.() || S()?.game?.state?.mode !== 'play') return; build(); }
   if (k === 'KeyO') { exploring ? leave() : enter(); }
   else if (!exploring) return;
   else if (k === 'KeyN') target = (target + 1) % bodies.length;
@@ -133,7 +134,7 @@ addEventListener('keydown', e => {
 // ---------- per-frame ----------
 const prevTick = globalThis.__sdTick;
 globalThis.__sdTick = function (dt) {
-  prevTick?.(dt); if (!built) { if (S()?.scene) build(); return; }
+  prevTick?.(dt); if (!built) return;   // the solar system is built lazily on the first O press (saves GPU memory / frame time in normal play and in VR)
   const now = performance.now() / 1000, d = clamp(now - last, 0, .1); last = now; simT += d;
   // geometry of the system: Earth fixed at the game's Earth, Sun along the sunlight direction
   E0.copy(helio(3, simT)); qSys.setFromUnitVectors(E0.clone().negate().normalize(), lightDir); sys.quaternion.copy(qSys); sys.position.copy(A.center).sub(E0.clone().applyQuaternion(qSys));
