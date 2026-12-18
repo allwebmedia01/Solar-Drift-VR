@@ -1,1 +1,1 @@
-Spaceship models: Quaternius "Ultimate Space Kit" (https://quaternius.com/packs/ultimatespacekit.html), CC0 1.0 Public Domain.
+Spaceship models: Quaternius "Ultimate Spaceships Pack" (May 2021, https://quaternius.com/packs/ultimatespaceships.html), CC0 1.0 Public Domain. Converted OBJ -> GLB.
