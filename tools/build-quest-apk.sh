@@ -25,7 +25,9 @@ sed "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VER\"/; s/android:v
 # jar writes forward-slash entry names and (-0) stores assets uncompressed, which AssetManager.openFd needs
 "$JDK/bin/jar.exe" --update --no-compress --file "$(cygpath -w "$OUT/base.apk")" -C "$(cygpath -w "$OUT")" classes.dex -C "$(cygpath -w "$STAGE")" assets
 echo "[5/6] align + sign"; "$BT/zipalign.exe" -f -p 4 "$(cygpath -w "$OUT/base.apk")" "$(cygpath -w "$OUT/aligned.apk")"
-KS="$W/solar-drift.keystore"; [ -f "$KS" ] || "$JDK/bin/keytool.exe" -genkeypair -keystore "$(cygpath -w "$KS")" -alias solardrift -keyalg RSA -keysize 2048 -validity 10000 -storepass solardrift -keypass solardrift -dname "CN=Solar Drift VR" >/dev/null 2>&1
-cmd //c "$(cygpath -w "$BT/apksigner.bat")" sign --ks "$(cygpath -w "$KS")" --ks-key-alias solardrift --ks-pass pass:solardrift --key-pass pass:solardrift --out "$(cygpath -w "$OUT/final.apk")" "$(cygpath -w "$OUT/aligned.apk")"
+# Same signing key as V40-V44 (out/offline-test.jks, alias test, test key) so new builds install over old ones. Falls back to a fresh key.
+if [ -f "$PROJ/out/offline-test.jks" ]; then KS="$W/offline-test.jks"; cp -f "$PROJ/out/offline-test.jks" "$KS"; ALIAS=test; PASS=android
+else KS="$W/solar-drift.keystore"; ALIAS=solardrift; PASS=solardrift; [ -f "$KS" ] || "$JDK/bin/keytool.exe" -genkeypair -keystore "$(cygpath -w "$KS")" -alias $ALIAS -keyalg RSA -keysize 2048 -validity 10000 -storepass $PASS -keypass $PASS -dname "CN=Solar Drift VR" >/dev/null 2>&1; fi
+cmd //c "$(cygpath -w "$BT/apksigner.bat")" sign --ks "$(cygpath -w "$KS")" --ks-key-alias $ALIAS --ks-pass pass:$PASS --key-pass pass:$PASS --out "$(cygpath -w "$OUT/final.apk")" "$(cygpath -w "$OUT/aligned.apk")"
 cmd //c "$(cygpath -w "$BT/apksigner.bat")" verify "$(cygpath -w "$OUT/final.apk")" && echo "signature OK"
 echo "[6/6] copy"; DEST="$PROJ/Builds/13_SolarDriftVR_V${VER}_Offline_WebXR.apk"; cp "$OUT/final.apk" "$DEST"; ls -l "$DEST"
