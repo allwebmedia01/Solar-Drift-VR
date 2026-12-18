@@ -31,6 +31,7 @@ const TH_ = new URLSearchParams(location.search).get('lang') !== 'en';
 const EN = {"magnet":["MAGNETOSPHERE","Earth’s magnetic field shields us from the solar wind."],"debris":["SPACE DEBRIS","Even tiny space junk travels fast enough to be dangerous."],"ring":["SATURN’S RINGS","Saturn’s rings are made of countless chunks of ice."],"tide":["GRAVITY","The Moon’s gravity pulls the oceans into tides."],"meteor":["SHOOTING STARS","The atmosphere burns up almost every meteor."],"flare":["SOLAR FLARES","Solar storms create the aurora."],"station":["SPACE STATION","The ISS circles Earth about sixteen times a day."]};
 if (!TH_) for (const f of FACTS) { const e = EN[f.id]; if (e) { f.cap = e[0]; f.say = e[1]; } }
 function say(f, muted) {
+  return;   // end-of-game fact voice removed: only the project's own generated VO clips (arcade-vo.js) are played
   if (muted) return; stopVoice();
   if (!TH_) return;
   const a = new Audio('assets/audio/facts/' + f.id + '.mp3'); voice = a; let fell = false;
