@@ -150,4 +150,4 @@ renderer.setAnimationLoop((now,xrFrame)=>{syncXRHead(xrFrame);const rawMs=Math.m
 });
 
 // --- arcade-juice hook (read-only state access for the UI layer) ---
-globalThis.__solarDrift={get ship(){return selectedShip()},game,vo,xr:()=>renderer.xr.isPresenting,templates,scene,camera,get headPose(){return head()},rig,center,radius,damageTarget,explode,burst,sound,signal,get enemies(){return enemies},get pickups(){return pickups}};
+globalThis.__solarDrift={get renderer(){return renderer},get ship(){return selectedShip()},game,vo,xr:()=>renderer.xr.isPresenting,templates,scene,camera,get headPose(){return head()},rig,center,radius,damageTarget,explode,burst,sound,signal,get enemies(){return enemies},get pickups(){return pickups}};
